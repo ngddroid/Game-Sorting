@@ -1,0 +1,15 @@
+# Gradle / Android build output
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# Godot engine (download it again with the steps in tools/godot/README.md)
+tools/godot/bin/
+tools/godot/download/

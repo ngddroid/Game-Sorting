@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lumo Sort</string>
+    <string name="tagline">7 worlds · 35,000 calm puzzles</string>
+    <string name="loading">Lighting the stars…</string>
+
+    <string name="world_water">Aqua Lab</string>
+    <string name="world_bird">Nest Grove</string>
+    <string name="world_nut">Bolt Forge</string>
+    <string name="world_rope">Knot Harbor</string>
+    <string name="world_loop">Candy Loop</string>
+    <string name="world_goods">Lantern Market</string>
+    <string name="world_reef">Bubble Reef</string>
+    <string name="all_worlds">All worlds</string>
+    <string name="levels_cleared">%1$d of %2$d levels cleared</string>
+    <string name="stars_total">★ %d stars</string>
+    <string name="extra_tray">+1 Tray</string>
+    <string name="tut_loop_1">Tap a canister to pour its top candies onto the belt. They roll into the matching canister!</string>
+    <string name="tut_loop_2">The belt holds only so many candies — watch the counter in the middle.</string>
+    <string name="tut_goods_1">Drag a treat into the cubby with two of the same. Three alike pop!</string>
+    <string name="tut_goods_2">When a cubby empties, the stock behind it slides forward.</string>
+    <string name="tut_reef_1">Tap the fish the pearl shells ask for. Three fill a shell!</string>
+    <string name="tut_reef_2">Other fish wait in the tray — keep a free spot!</string>
+    <string name="m_sealed_t">Wrapped canisters</string>
+    <string name="m_sealed_b">A ribbon-wrapped canister opens when you finish the candy color on its tag.</string>
+    <string name="m_stock_t">Mystery stock</string>
+    <string name="m_stock_b">Crates marked "?" hide what is waiting behind the front shelf.</string>
+    <string name="m_cubby_t">Padlocked cubbies</string>
+    <string name="m_cubby_b">A padlocked cubby opens after the number of matches shown on its lock.</string>
+    <string name="m_deep_t">Deep bubbles</string>
+    <string name="m_deep_b">Pop a bubble and the one waiting behind it floats up. "+2" means two more are hiding.</string>
+    <string name="m_tray_t">Smaller tray</string>
+    <string name="m_tray_b">The holding tray has fewer spots now — plan which fish to take.</string>
+
+    <!-- onboarding -->
+    <string name="ob1_t">Meet Lumo</string>
+    <string name="ob1_b">A little firefly spirit who lights up the night sky one solved puzzle at a time. Let\'s help!</string>
+    <string name="ob2_t">Pour &amp; Sort</string>
+    <string name="ob2_b">Tap a flask, then tap another to pour. Fill every flask with a single color.</string>
+    <string name="ob3_t">Flocks &amp; Bolts</string>
+    <string name="ob3_b">Reunite bird flocks so they can fly home, and spin colorful nuts onto matching bolts.</string>
+    <string name="ob4_t">Seven Worlds</string>
+    <string name="ob4_b">Untangle ropes, roll candy round the belt, stock the lantern market and feed the reef. No timers, no stress — ever.</string>
+    <string name="next">Next</string>
+    <string name="lets_play">Let\'s Play!</string>
+
+    <!-- home -->
+    <string name="tab_play">Play</string>
+    <string name="tab_daily">Daily</string>
+    <string name="tab_style">Style</string>
+    <string name="tab_trophies">Trophies</string>
+    <string name="greeting">Hello, star sorter!</string>
+    <string name="greeting_sub">Pick a world and light up the sky.</string>
+    <string name="continue_world">%1$s · Level %2$d</string>
+    <string name="worlds">Worlds</string>
+    <string name="level_of">Level %1$d of %2$d</string>
+    <string name="daily_challenges">Daily Challenges</string>
+    <string name="daily_progress">%1$d of %2$d done today · streak %3$d</string>
+    <string name="streak_n">%d days</string>
+    <string name="daily_reward">+30 bonus coins</string>
+    <string name="done">Done</string>
+    <string name="play">Play</string>
+    <string name="calendar">This month</string>
+    <string name="gift_track">7-day gift track</string>
+    <string name="day_n">Day %d</string>
+    <string name="daily_gift">Daily Gift</string>
+    <string name="claim">Claim</string>
+    <string name="great">Great!</string>
+    <string name="style_studio">Style Studio</string>
+    <string name="style_sub">Earned by playing — never paid.</string>
+    <string name="equipped">Equipped</string>
+    <string name="owned">Owned · tap to use</string>
+    <string name="achievements">Achievements</string>
+    <string name="st_levels">Levels</string>
+    <string name="st_stars">Stars</string>
+    <string name="st_perfect">Perfect</string>
+    <string name="st_novas">Novas</string>
+    <string name="st_daily">Dailies</string>
+    <string name="st_time">Play time</string>
+
+    <!-- map -->
+    <string name="star_path">Star Path</string>
+    <string name="chapter_n">Chapter %1$d · %2$s</string>
+    <string name="levels_range">%1$d–%2$d</string>
+    <string name="level_locked">Level %d is locked</string>
+    <string name="unlock_with_ad">Watch a short ad to unlock this level right now.</string>
+    <string name="watch_ad">Watch Ad</string>
+    <string name="finish_first">Finish Level %d first to unlock the next levels.</string>
+    <string name="play_level_n">Play Level %d</string>
+
+    <!-- game -->
+    <string name="level_n">Level %d</string>
+    <string name="daily_challenge">Daily Challenge</string>
+    <string name="moves_n">Moves %d</string>
+    <string name="undo">Undo</string>
+    <string name="hint">Hint</string>
+    <string name="extra">+1 Slot</string>
+    <string name="snip">Snip</string>
+    <string name="free">FREE</string>
+    <string name="snip_banner">Tap a rope to cut it</string>
+    <string name="nova_level">NOVA LEVEL</string>
+    <string name="nova_sub">The brightest star of this constellation</string>
+    <string name="dead_end_title">This path can\'t be won</string>
+    <string name="dead_end_body">No sequence of moves wins from here. Rewind to the last winnable moment?</string>
+    <string name="rewind">Rewind</string>
+    <string name="restart">Restart</string>
+    <string name="new_mechanic">NEW!</string>
+    <string name="got_it">Got it!</string>
+    <string name="paused">Paused</string>
+    <string name="resume">Resume</string>
+    <string name="level_map">Level Map</string>
+    <string name="buy_undo">5 more undos</string>
+    <string name="buy_hint">1 Smart Hint</string>
+    <string name="buy_slot">1 extra slot</string>
+    <string name="buy_snip">1 rope snip</string>
+    <string name="buy_for">Buy · %d</string>
+    <string name="watch_ad_free">Watch ad · free</string>
+    <string name="not_enough_coins">Not enough coins yet — play a level to earn more!</string>
+    <string name="cancel">Cancel</string>
+    <string name="level_complete">Level Complete!</string>
+    <string name="nova_cleared">Nova Cleared!</string>
+    <string name="daily_done">Daily Done!</string>
+    <string name="moves_par">%1$d moves · best known %2$d</string>
+    <string name="next_level">Next Level</string>
+    <string name="replay">Replay</string>
+    <string name="map">Map</string>
+    <string name="home">Home</string>
+
+    <string name="tut_water_1">Tap the small flask, then tap the matching one to pour!</string>
+    <string name="tut_water_2">Pour the top color onto the same color or into an empty flask.</string>
+    <string name="tut_bird_1">Tap the lonely bird, then tap its friends\' branch.</string>
+    <string name="tut_bird_2">Gather 4 of a kind and the flock flies home!</string>
+    <string name="tut_nut_1">Tap a bolt to lift its top nuts, then tap the matching bolt.</string>
+    <string name="tut_nut_2">Nuts only stack on the same color or on an empty bolt.</string>
+    <string name="tut_rope_1">Drag a glowing pin into an empty hole so the ropes stop crossing.</string>
+    <string name="tut_rope_2">Free ropes glow. Make every rope glow to win!</string>
+
+    <string name="m_mystery_t">Mystery pieces</string>
+    <string name="m_mystery_b">Pieces marked "?" hide their color until they reach the top.</string>
+    <string name="m_ice_t">Ice caps</string>
+    <string name="m_ice_b">A frozen flask melts when you complete the color shown on its ice.</string>
+    <string name="m_padlock_t">Padlocked bolts</string>
+    <string name="m_padlock_b">A caged bolt opens when you complete the color shown on its padlock.</string>
+    <string name="m_sleepy_t">Sleepy birds</string>
+    <string name="m_sleepy_b">Birds in nightcaps can\'t move until a flock flies away and wakes them.</string>
+    <string name="m_vines_t">Vine-wrapped branches</string>
+    <string name="m_vines_b">Vines fall away after the number of flocks shown on the sign have flown home.</string>
+    <string name="m_tall_t">Taller stacks</string>
+    <string name="m_tall_b">Containers now hold more pieces — every color has more pieces too.</string>
+    <string name="m_fixed_t">Brass screws</string>
+    <string name="m_fixed_b">Pins with a brass screw are fixed. Move the other end instead.</string>
+    <string name="m_three_t">Bendy ropes</string>
+    <string name="m_three_b">Some ropes pass through a middle pin. Every pin can be moved.</string>
+    <string name="m_short_t">Short ropes</string>
+    <string name="m_short_b">Ringed pins belong to short ropes that can\'t stretch too far.</string>
+    <string name="m_rocks_t">Rocks</string>
+    <string name="m_rocks_b">Holes with rocks can\'t hold a pin.</string>
+
+    <!-- settings -->
+    <string name="settings">Settings</string>
+    <string name="music">Music</string>
+    <string name="sound_effects">Sound effects</string>
+    <string name="haptics">Haptics</string>
+    <string name="off">Off</string>
+    <string name="light">Light</string>
+    <string name="strong">Strong</string>
+    <string name="color_blind">Color-blind patterns</string>
+    <string name="color_blind_sub">Adds a unique symbol to every color</string>
+    <string name="reduced_motion">Reduced motion</string>
+    <string name="show_crossings">Show rope crossings</string>
+    <string name="left_handed">Left-handed boosters</string>
+    <string name="terms">Terms of Use</string>
+    <string name="privacy">Privacy Policy</string>
+    <string name="reset_progress">Reset progress</string>
+    <string name="reset_q1">Reset all progress?</string>
+    <string name="reset_q2">Are you really sure?</string>
+    <string name="reset_body">Levels, stars, coins and styles will be erased. This can\'t be undone.</string>
+    <string name="reset">Reset</string>
+    <string name="version_line">Lumo Sort · version %s</string>
+
+    <!-- ads (debug simulation) -->
+    <string name="ad_placeholder">Ad placeholder (debug build)</string>
+    <string name="reward_in_progress">Your reward is on the way…</string>
+    <string name="reward_granted">Reward granted!</string>
+    <string name="collect">Collect</string>
+</resources>

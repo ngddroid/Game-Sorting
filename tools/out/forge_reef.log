@@ -1,0 +1,61 @@
+== reef: tutorials
+  reef L1: fish=3 par=3
+  reef L2: fish=6 par=6
+  reef L3: fish=9 par=9
+  reef L4: fish=9 par=9
+  reef L5: fish=12 par=12
+  reef L6: fish=12 par=12
+  reef L7: fish=15 par=15
+  reef L8: fish=15 par=15
+  reef L9: fish=18 par=18
+  reef L10: fish=18 par=18
+== reef tier 0 from L11 (2 rows): S=3 T=6 shells=2 tray=6 depth=1 chaos=0.20 hid=0  calib raw 0.090..0.166 median 0.115
+== reef tier 1 from L31 (2 rows): S=3 T=8 shells=2 tray=6 depth=1 chaos=0.20 hid=0  calib raw 0.099..0.193 median 0.136
+== reef tier 2 from L51 (3 rows): S=3 T=8 shells=2 tray=6 depth=1 chaos=0.35 hid=0  calib raw 0.114..0.208 median 0.151
+== reef tier 3 from L81 (4 rows): S=3 T=10 shells=2 tray=6 depth=1 chaos=0.35 hid=0  calib raw 0.125..0.230 median 0.156
+== reef tier 4 from L121 (6 rows): S=3 T=10 shells=2 tray=6 depth=2 chaos=0.35 hid=0  calib raw 0.110..0.553 median 0.171
+== reef tier 5 from L181 (7 rows): S=4 T=10 shells=2 tray=6 depth=2 chaos=0.35 hid=0  calib raw 0.111..0.649 median 0.186
+   reef row 25/500 done (L250) mean=59.33  1s
+== reef tier 6 from L251 (8 rows): S=4 T=12 shells=2 tray=6 depth=2 chaos=0.35 hid=0  calib raw 0.141..0.706 median 0.223
+== reef tier 7 from L331 (9 rows): S=4 T=12 shells=2 tray=6 depth=2 chaos=0.50 hid=0  calib raw 0.150..1.007 median 0.230
+== reef tier 8 from L421 (11 rows): S=4 T=12 shells=2 tray=6 depth=2 chaos=0.50 hid=1  calib raw 0.191..1.022 median 0.300
+   reef row 50/500 done (L500) mean=87.29  1s
+== reef tier 9 from L531 (12 rows): S=4 T=14 shells=2 tray=6 depth=2 chaos=0.50 hid=1  calib raw 0.219..0.921 median 0.362
+== reef tier 10 from L651 (13 rows): S=5 T=14 shells=2 tray=6 depth=2 chaos=0.50 hid=1  calib raw 0.232..1.089 median 0.391
+   reef row 75/500 done (L750) mean=107.63  2s
+== reef tier 11 from L781 (15 rows): S=5 T=14 shells=2 tray=6 depth=3 chaos=0.50 hid=1  calib raw 0.219..1.227 median 0.428
+== reef tier 12 from L931 (16 rows): S=5 T=16 shells=2 tray=6 depth=3 chaos=0.50 hid=1  calib raw 0.230..1.171 median 0.503
+   reef row 100/500 done (L1000) mean=125.19  3s
+== reef tier 13 from L1091 (18 rows): S=5 T=16 shells=2 tray=5 depth=3 chaos=0.50 hid=1  calib raw 0.305..1.251 median 0.616
+   reef row 125/500 done (L1250) mean=138.63  4s
+== reef tier 14 from L1271 (19 rows): S=5 T=16 shells=2 tray=5 depth=3 chaos=0.65 hid=1  calib raw 0.346..1.322 median 0.683
+== reef tier 15 from L1461 (21 rows): S=5 T=18 shells=2 tray=5 depth=3 chaos=0.65 hid=1  calib raw 0.387..1.366 median 0.766
+   reef row 150/500 done (L1500) mean=153.50  5s
+== reef tier 16 from L1671 (22 rows): S=6 T=18 shells=2 tray=5 depth=3 chaos=0.65 hid=1  calib raw 0.385..1.429 median 0.885
+   reef row 175/500 done (L1750) mean=164.78  6s
+== reef tier 17 from L1891 (24 rows): S=6 T=20 shells=2 tray=5 depth=3 chaos=0.65 hid=1  calib raw 0.460..1.596 median 0.940
+   reef row 200/500 done (L2000) mean=175.52  7s
+== reef tier 18 from L2131 (25 rows): S=6 T=20 shells=2 tray=5 depth=4 chaos=0.65 hid=1  calib raw 0.382..1.696 median 1.089
+   reef row 225/500 done (L2250) mean=185.73  9s
+== reef tier 19 from L2381 (27 rows): S=6 T=20 shells=2 tray=5 depth=4 chaos=0.80 hid=1  calib raw 0.501..1.858 median 1.303
+   reef row 250/500 done (L2500) mean=195.23  10s
+== reef tier 20 from L2651 (29 rows): S=6 T=22 shells=2 tray=5 depth=4 chaos=0.80 hid=1  calib raw 0.561..1.833 median 1.293
+   reef row 275/500 done (L2750) mean=204.81  12s
+== reef tier 21 from L2941 (30 rows): S=6 T=22 shells=2 tray=4 depth=4 chaos=0.80 hid=1  calib raw 0.676..1.914 median 1.367
+   reef row 300/500 done (L3000) mean=213.78  13s
+== reef tier 22 from L3241 (32 rows): S=7 T=22 shells=2 tray=4 depth=4 chaos=0.80 hid=1  calib raw 0.716..1.864 median 1.456
+   reef row 325/500 done (L3250) mean=222.59  14s
+   reef row 350/500 done (L3500) mean=227.88  16s
+== reef tier 23 from L3561 (33 rows): S=7 T=24 shells=2 tray=4 depth=4 chaos=0.80 hid=1  calib raw 0.782..1.969 median 1.581
+   reef row 375/500 done (L3750) mean=236.39  18s
+== reef tier 24 from L3891 (35 rows): S=7 T=24 shells=2 tray=4 depth=4 chaos=0.80 hid=1  calib raw 0.809..1.995 median 1.569
+   reef row 400/500 done (L4000) mean=244.73  21s
+== reef tier 25 from L4241 (37 rows): S=7 T=24 shells=2 tray=4 depth=4 chaos=0.95 hid=1  calib raw 0.940..2.038 median 1.671
+   reef row 425/500 done (L4250) mean=252.55  24s
+   reef row 450/500 done (L4500) mean=257.26  30s
+== reef tier 26 from L4611 (39 rows): S=7 T=26 shells=2 tray=4 depth=4 chaos=0.95 hid=1  calib raw 0.922..2.098 median 1.715
+   reef row 475/500 done (L4750) mean=264.84  34s
+   reef row 500/500 done (L5000) mean=269.23  39s
+== reef: wrote 5000 levels in 39s
+== reef: wrote 366 daily challenges (S=4 T=14 shells=2 tray=6 depth=2 chaos=0.50 hid=1)
+ALL DONE in 39s

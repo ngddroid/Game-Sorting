@@ -1,0 +1,153 @@
+device: 0074474012214d06
+[PASS] Levels :: water L1 autoplay win - moves 1 / par 1
+[PASS] Levels :: water L2 autoplay win - moves 3 / par 3
+[PASS] Levels :: water L3 autoplay win - moves 4 / par 4
+[PASS] Levels :: water L4 autoplay win - moves 5 / par 5
+[PASS] Levels :: water L5 autoplay win - moves 6 / par 6
+[PASS] Levels :: water L6 autoplay win - moves 7 / par 7
+[PASS] Levels :: water L7 autoplay win - moves 7 / par 7
+[PASS] Levels :: water L8 autoplay win - moves 8 / par 8
+[PASS] Levels :: water L9 autoplay win - moves 9 / par 9
+[PASS] Levels :: water L10 autoplay win - moves 11 / par 10
+[PASS] Levels :: water L20 autoplay win - moves 14 / par 14
+[PASS] Levels :: water L500 autoplay win - moves 34 / par 34
+[PASS] Levels :: water L2000 autoplay win - moves 49 / par 49
+[PASS] Levels :: water L5000 autoplay win - moves 76 / par 76
+[PASS] Levels :: bird L1 autoplay win - moves 1 / par 1
+[PASS] Levels :: bird L2 autoplay win - moves 3 / par 3
+[PASS] Levels :: bird L3 autoplay win - moves 4 / par 4
+[PASS] Levels :: bird L4 autoplay win - moves 5 / par 5
+[PASS] Levels :: bird L5 autoplay win - moves 6 / par 6
+[PASS] Levels :: bird L6 autoplay win - moves 6 / par 6
+[PASS] Levels :: bird L7 autoplay win - moves 7 / par 7
+[PASS] Levels :: bird L8 autoplay win - moves 8 / par 8
+[PASS] Levels :: bird L9 autoplay win - moves 9 / par 9
+[PASS] Levels :: bird L10 autoplay win - moves 10 / par 10
+[PASS] Levels :: bird L20 autoplay win - moves 14 / par 14
+[PASS] Levels :: bird L500 autoplay win - moves 30 / par 30
+[PASS] Levels :: bird L2000 autoplay win - moves 51 / par 51
+[PASS] Levels :: bird L5000 autoplay win - moves 62 / par 62
+[PASS] Levels :: nut L1 autoplay win - moves 1 / par 1
+[PASS] Levels :: nut L2 autoplay win - moves 3 / par 3
+[PASS] Levels :: nut L3 autoplay win - moves 4 / par 4
+[PASS] Levels :: nut L4 autoplay win - moves 5 / par 5
+[PASS] Levels :: nut L5 autoplay win - moves 6 / par 6
+[PASS] Levels :: nut L6 autoplay win - moves 7 / par 7
+[PASS] Levels :: nut L7 autoplay win - moves 8 / par 8
+[PASS] Levels :: nut L8 autoplay win - moves 8 / par 8
+[PASS] Levels :: nut L9 autoplay win - moves 9 / par 9
+[PASS] Levels :: nut L10 autoplay win - moves 11 / par 10
+[PASS] Levels :: nut L20 autoplay win - moves 18 / par 18
+[PASS] Levels :: nut L500 autoplay win - moves 33 / par 33
+[PASS] Levels :: nut L2000 autoplay win - moves 56 / par 56
+[PASS] Levels :: nut L5000 autoplay win - moves 64 / par 64
+[PASS] Levels :: rope L1 autoplay win - moves 1 / par 1
+[PASS] Levels :: rope L2 autoplay win - moves 1 / par 1
+[PASS] Levels :: rope L3 autoplay win - moves 2 / par 2
+[PASS] Levels :: rope L4 autoplay win - moves 2 / par 2
+[PASS] Levels :: rope L5 autoplay win - moves 2 / par 2
+[PASS] Levels :: rope L6 autoplay win - moves 3 / par 3
+[PASS] Levels :: rope L7 autoplay win - moves 3 / par 3
+[PASS] Levels :: rope L8 autoplay win - moves 3 / par 3
+[PASS] Levels :: rope L9 autoplay win - moves 4 / par 4
+[PASS] Levels :: rope L10 autoplay win - moves 4 / par 4
+[PASS] Levels :: rope L20 autoplay win - moves 4 / par 4
+[PASS] Levels :: rope L500 autoplay win - moves 8 / par 8
+[PASS] Levels :: rope L2000 autoplay win - moves 9 / par 9
+[PASS] Levels :: rope L5000 autoplay win - moves 12 / par 12
+[PASS] Levels :: loop L1 autoplay win - moves 2 / par 2
+[PASS] Levels :: loop L2 autoplay win - moves 2 / par 2
+[FAIL] Levels :: loop L3 autoplay win - timeout (no win within 60s)
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+   ... waiting for the device to reconnect
+[PASS] Levels :: loop L4 autoplay win - moves 3 / par 3
+[PASS] Levels :: loop L5 autoplay win - moves 4 / par 4
+[PASS] Levels :: loop L6 autoplay win - moves 5 / par 5
+[PASS] Levels :: loop L7 autoplay win - moves 5 / par 5
+[PASS] Levels :: loop L8 autoplay win - moves 6 / par 6
+[PASS] Levels :: loop L9 autoplay win - moves 7 / par 7
+[PASS] Levels :: loop L10 autoplay win - moves 8 / par 8
+[PASS] Levels :: loop L20 autoplay win - moves 13 / par 13
+[PASS] Levels :: loop L500 autoplay win - moves 19 / par 19
+[PASS] Levels :: loop L2000 autoplay win - moves 30 / par 30
+[FAIL] Levels :: loop L5000 autoplay win - moves 0 / par 38 11-20 09:05:26.949 18938 18938 I LumoQA  : NOMOVE loop 5000 moves=0 par=38
+[PASS] Levels :: goods L1 autoplay win - moves 1 / par 1
+[PASS] Levels :: goods L2 autoplay win - moves 2 / par 3
+[PASS] Levels :: goods L3 autoplay win - moves 2 / par 4
+[PASS] Levels :: goods L4 autoplay win - moves 3 / par 5
+[PASS] Levels :: goods L5 autoplay win - moves 5 / par 6
+[PASS] Levels :: goods L6 autoplay win - moves 6 / par 7
+[PASS] Levels :: goods L7 autoplay win - moves 4 / par 8
+[PASS] Levels :: goods L8 autoplay win - moves 8 / par 9
+[PASS] Levels :: goods L9 autoplay win - moves 5 / par 10
+[PASS] Levels :: goods L10 autoplay win - moves 9 / par 11
+[PASS] Levels :: goods L20 autoplay win - moves 6 / par 7
+[PASS] Levels :: goods L500 autoplay win - moves 27 / par 40
+[PASS] Levels :: goods L2000 autoplay win - moves 62 / par 96
+[FAIL] Levels :: goods L5000 autoplay win - CRASH time: 	at com.ngstudio.sorting.worlds.GameController.autoStep$lambda$7(GameController.kt:172)
+11-20 09:09:45.838 23191 24739 E AndroidRuntime: 	at com.ngstudio.sorting.worlds.GameController$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+11-20 09:09:45.838 23191 24739 E AndroidRuntime: 	at
+[PASS] Levels :: reef L1 autoplay win - moves 3 / par 3
+[PASS] Levels :: reef L2 autoplay win - moves 6 / par 6
+[PASS] Levels :: reef L3 autoplay win - moves 9 / par 9
+[PASS] Levels :: reef L4 autoplay win - moves 9 / par 9
+[PASS] Levels :: reef L5 autoplay win - moves 12 / par 12
+[PASS] Levels :: reef L6 autoplay win - moves 15 / par 15
+[PASS] Levels :: reef L7 autoplay win - moves 15 / par 15
+[PASS] Levels :: reef L8 autoplay win - moves 18 / par 18
+[PASS] Levels :: reef L9 autoplay win - moves 21 / par 21
+[PASS] Levels :: reef L10 autoplay win - moves 24 / par 24
+[PASS] Levels :: reef L20 autoplay win - moves 24 / par 24
+[PASS] Levels :: reef L500 autoplay win - moves 42 / par 42
+[PASS] Levels :: reef L2000 autoplay win - moves 66 / par 66
+[PASS] Levels :: reef L5000 autoplay win - moves 84 / par 84
+[PASS] Stability :: water: smooth gameplay (janky < 5%) - frames 478, janky 1.26%, p90 40 ms
+[PASS] Stability :: bird: smooth gameplay (janky < 5%) - frames 485, janky 0.62%, p90 32 ms
+[PASS] Stability :: nut: smooth gameplay (janky < 5%) - frames 482, janky 0.41%, p90 30 ms
+[FAIL] Stability :: rope: smooth gameplay (janky < 5%) - frames 430, janky 12.33%, p90 65 ms
+[PASS] Stability :: loop: smooth gameplay (janky < 5%) - frames 484, janky 0.41%, p90 32 ms
+[PASS] Stability :: goods: smooth gameplay (janky < 5%) - frames 485, janky 0.62%, p90 32 ms
+[PASS] Stability :: reef: smooth gameplay (janky < 5%) - frames 485, janky 0.21%, p90 34 ms
+[PASS] Stability :: release cold start < 2.5 s - [658, 377, 355] ms
+[PASS] Stability :: release: locked level says 'finish Level 1 first' (no ad button) - Level 2 is locked | Finish Level 1 first to unlock the next levels. | Play Level 1 | Cancel
+[PASS] Stability :: monkey stress (20000 events): no crash / ANR 
+
+==> 104/108 passed. Report: /Volumes/Work/Raj/Android/Sorting/tools/qa/out_levels/report.md

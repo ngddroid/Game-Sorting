@@ -1,0 +1,9 @@
+water: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery L141, capacity 5 L461, color lock L791, capacity 6 L2751
+bird: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery L101, sleepy birds L231, vines L541, capacity 5 L1401
+nut: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery L181, capacity 5 L291, color lock L771, capacity 6 L1831
+rope: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: fixed screws L81, three-peg ropes L181, short ropes L781, rocks L1091
+VALIDATION PASSED

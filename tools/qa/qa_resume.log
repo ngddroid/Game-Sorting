@@ -1,0 +1,31 @@
+waiting for Realme 07:50
+No device connected over adb.
+Realme back 07:57
+[PASS] UI :: fresh launch (debug build) - 2255 ms
+[PASS] UI :: onboarding page 1: no Skip button, has 'Next' - Meet Lumo | A little firefly spirit who lights up the night sky one solved puzzle at a time. Let's help! | Next
+[PASS] UI :: onboarding page 2: no Skip button, has 'Next' - Pour & Sort | Tap a flask, then tap another to pour. Fill every flask with a single color. | Next
+[PASS] UI :: onboarding page 3: no Skip button, has 'Next' - Flocks & Bolts | Reunite bird flocks so they can fly home, and spin colorful nuts onto matching bolts. | Next
+[PASS] UI :: onboarding page 4: no Skip button, has 'Let's Play!' - Seven Worlds | Untangle ropes, roll candy round the belt, stock the lantern market and feed the reef. No timers, no stress — ever. | Let's Play!
+[PASS] UI :: home shows greeting + Continue button 
+[PASS] UI :: bottom bar: Play / Daily / Style / Trophies 
+[PASS] UI :: home lists all 7 worlds 
+[PASS] UI :: Daily tab renders 
+[PASS] UI :: Style tab renders 
+[PASS] UI :: Trophies tab renders 
+[PASS] UI :: settings: toggles + Terms + Privacy entries 
+[PASS] UI :: Terms of Use opens the game-themed HTML page - web view content rendered
+[PASS] UI :: Privacy Policy opens the game-themed HTML page - web view content rendered
+[PASS] UI :: level map shows Star Path with levels 
+[PASS] UI :: debug: locked level shows 'Watch Ad' dialog - Level 2 is locked | Watch a short ad to unlock this level right now. | Watch Ad | Play Level 1 | Cancel
+[FAIL] UI :: debug: simulated ad completes 
+[PASS] UI :: debug: watching the ad unlocks and opens that level - Level Complete! | Level 2 | 3 moves · best known 3 | +0 | Next Level
+[PASS] UI :: no crash during UI walkthrough 
+[FAIL] Levels :: water L1 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L2 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L3 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L4 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L5 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L6 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L7 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L8 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L9 autoplay win - timeout (no win within 60s)

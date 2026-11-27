@@ -1,0 +1,63 @@
+== water: tutorials
+== bird: tutorials
+== rope: tutorials
+== nut: tutorials
+  rope L1: ropes=2 grid=3x3 par=1 after 1 tries
+  rope L2: ropes=2 grid=3x3 par=1 after 1 tries
+  rope L3: ropes=3 grid=3x4 par=2 after 1 tries
+  rope L4: ropes=3 grid=3x4 par=2 after 2 tries
+  rope L5: ropes=3 grid=3x4 par=2 after 1 tries
+  rope L6: ropes=4 grid=4x4 par=3 after 7 tries
+  rope L7: ropes=4 grid=4x4 par=3 after 1 tries
+  rope L8: ropes=4 grid=4x4 par=3 after 6 tries
+  rope L9: ropes=5 grid=4x5 par=4 after 1 tries
+  rope L10: ropes=5 grid=4x5 par=4 after 1 tries
+== rope tier 0 from L11 (2 rows): ropes=4 fixed=0 three=0 short=0 rocks=0 tight=0  calib raw 0.087..0.140 median 0.140
+== rope tier 1 from L31 (2 rows): ropes=5 fixed=0 three=0 short=0 rocks=0 tight=0  calib raw 0.093..0.200 median 0.153
+== rope tier 2 from L51 (3 rows): ropes=6 fixed=0 three=0 short=0 rocks=0 tight=0  calib raw 0.147..0.267 median 0.213
+== rope tier 3 from L81 (4 rows): ropes=6 fixed=1 three=0 short=0 rocks=0 tight=0  calib raw 0.163..0.317 median 0.263
+== rope tier 4 from L121 (6 rows): ropes=7 fixed=1 three=0 short=0 rocks=0 tight=0  calib raw 0.237..0.393 median 0.320
+== rope tier 5 from L181 (7 rows): ropes=7 fixed=1 three=1 short=0 rocks=0 tight=0  calib raw 0.297..0.493 median 0.397
+   rope row 25/500 done (L250) mean=59.28  3s
+== rope tier 6 from L251 (8 rows): ropes=8 fixed=1 three=1 short=0 rocks=0 tight=0  calib raw 0.342..0.600 median 0.470
+== rope tier 7 from L331 (9 rows): ropes=8 fixed=1 three=1 short=0 rocks=0 tight=1  calib raw 0.438..0.635 median 0.527
+== rope tier 8 from L421 (11 rows): ropes=8 fixed=2 three=1 short=0 rocks=0 tight=1  calib raw 0.463..0.820 median 0.595
+   rope row 50/500 done (L500) mean=87.26  6s
+== rope tier 9 from L531 (12 rows): ropes=9 fixed=2 three=1 short=0 rocks=0 tight=1  calib raw 0.550..0.862 median 0.668
+== rope tier 10 from L651 (13 rows): ropes=9 fixed=2 three=2 short=0 rocks=0 tight=1  calib raw 0.643..1.013 median 0.775
+   rope row 75/500 done (L750) mean=107.73  10s
+== rope tier 11 from L781 (15 rows): ropes=9 fixed=2 three=2 short=1 rocks=0 tight=1  calib raw 0.547..0.927 median 0.717
+== rope tier 12 from L931 (16 rows): ropes=10 fixed=2 three=2 short=1 rocks=0 tight=1  calib raw 0.553..0.980 median 0.760
+   rope row 100/500 done (L1000) mean=125.26  14s
+== rope tier 13 from L1091 (18 rows): ropes=10 fixed=2 three=2 short=1 rocks=1 tight=1  calib raw 0.563..1.045 median 0.795
+   rope row 125/500 done (L1250) mean=138.47  17s
+== rope tier 14 from L1271 (19 rows): ropes=10 fixed=2 three=2 short=1 rocks=1 tight=2  calib raw 0.627..1.087 median 0.853
+== rope tier 15 from L1461 (21 rows): ropes=11 fixed=2 three=2 short=1 rocks=1 tight=2  calib raw 0.700..1.210 median 0.917
+   rope row 150/500 done (L1500) mean=153.65  22s
+== rope tier 16 from L1671 (22 rows): ropes=11 fixed=3 three=2 short=1 rocks=1 tight=2  calib raw 0.737..1.277 median 1.012
+   rope row 175/500 done (L1750) mean=164.81  28s
+== rope tier 17 from L1891 (24 rows): ropes=11 fixed=3 three=3 short=1 rocks=1 tight=2  calib raw 0.802..1.570 median 1.088
+   rope row 200/500 done (L2000) mean=175.35  34s
+== rope tier 18 from L2131 (25 rows): ropes=12 fixed=3 three=3 short=1 rocks=1 tight=2  calib raw 0.837..1.497 median 1.172
+   rope row 225/500 done (L2250) mean=185.69  41s
+== rope tier 19 from L2381 (27 rows): ropes=12 fixed=3 three=3 short=1 rocks=2 tight=2  calib raw 0.847..1.668 median 1.220
+   rope row 250/500 done (L2500) mean=195.41  50s
+== rope tier 20 from L2651 (29 rows): ropes=12 fixed=3 three=3 short=2 rocks=2 tight=2  calib raw 0.830..1.425 median 1.037
+   rope row 275/500 done (L2750) mean=204.71  57s
+== rope tier 21 from L2941 (30 rows): ropes=13 fixed=3 three=3 short=2 rocks=2 tight=2  calib raw 0.883..1.372 median 1.077
+   rope row 300/500 done (L3000) mean=213.85  64s
+== rope tier 22 from L3241 (32 rows): ropes=13 fixed=3 three=3 short=2 rocks=2 tight=3  calib raw 0.933..1.668 median 1.140
+   rope row 325/500 done (L3250) mean=222.61  72s
+   rope row 350/500 done (L3500) mean=228.04  79s
+== rope tier 23 from L3561 (33 rows): ropes=13 fixed=4 three=3 short=2 rocks=2 tight=3  calib raw 0.943..1.502 median 1.188
+   rope row 375/500 done (L3750) mean=236.52  89s
+== rope tier 24 from L3891 (35 rows): ropes=13 fixed=4 three=4 short=2 rocks=2 tight=3  calib raw 1.050..1.633 median 1.307
+   rope row 400/500 done (L4000) mean=244.57  100s
+== rope tier 25 from L4241 (37 rows): ropes=13 fixed=4 three=4 short=2 rocks=3 tight=3  calib raw 1.058..1.792 median 1.330
+   rope row 425/500 done (L4250) mean=252.58  113s
+   rope row 450/500 done (L4500) mean=257.23  123s
+== rope tier 26 from L4611 (39 rows): ropes=14 fixed=4 three=4 short=2 rocks=3 tight=3  calib raw 1.178..1.925 median 1.435
+   rope row 475/500 done (L4750) mean=264.90  136s
+   rope row 500/500 done (L5000) mean=269.22  153s
+== rope: wrote 5000 levels in 153s
+== rope: wrote 366 daily challenges (ropes=9 fixed=2 three=1 short=0 rocks=0 tight=1)

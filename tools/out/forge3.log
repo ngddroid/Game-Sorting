@@ -1,0 +1,119 @@
+== reef: tutorials
+== goods: tutorials
+== loop: tutorials
+  goods L2: shelves=3 par=3 (target 3)
+  reef L1: fish=3 par=3
+  loop L2: K=2 par=2 (target 2)
+  loop L3: K=2 par=3 (target 3)
+  reef L2: fish=6 par=6
+  goods L3: shelves=3 par=4 (target 4)
+  reef L3: fish=9 par=9
+  goods L4: shelves=3 par=5 (target 5)
+  reef L4: fish=9 par=9
+  reef L5: fish=12 par=12
+  goods L5: shelves=4 par=6 (target 6)
+  reef L6: fish=12 par=12
+  reef L7: fish=15 par=15
+  goods L6: shelves=4 par=7 (target 7)
+  reef L8: fish=15 par=15
+  goods L7: shelves=4 par=8 (target 8)
+  reef L9: fish=18 par=18
+  goods L8: shelves=4 par=9 (target 9)
+  reef L10: fish=18 par=18
+  goods L9: shelves=4 par=10 (target 10)
+  goods L10: shelves=5 par=11 (target 11)
+  loop L4: K=3 par=3 (target 3)
+  loop L5: K=3 par=4 (target 4)
+  loop L6: K=3 par=5 (target 5)
+  loop L7: K=3 par=5 (target 5)
+  loop L8: K=4 par=6 (target 6)
+  loop L9: K=4 par=7 (target 7)
+  loop L10: K=4 par=8 (target 8)
+== goods tier 0 from L11 (2 rows): shelves=4 depth=2 empties=5 hidden=0 locks=0  calib raw 0.110..0.223 median 0.145
+== reef tier 0 from L11 (2 rows): S=3 T=6 shells=2 tray=6 depth=1 chaos=0.20 hid=0  calib raw 0.065..0.065 median 0.065
+== loop tier 0 from L11 (4 rows): K=3 C=4 belt=10 hid=0 locks=0  calib raw 0.082..0.156 median 0.129
+== goods tier 1 from L31 (4 rows): shelves=5 depth=2 empties=5 hidden=0 locks=0  calib raw 0.068..0.223 median 0.130
+== loop tier 1 from L51 (6 rows): K=4 C=4 belt=10 hid=0 locks=0  calib raw 0.115..0.203 median 0.174
+== goods tier 2 from L71 (6 rows): shelves=5 depth=2 empties=4 hidden=0 locks=0  calib raw 0.085..0.264 median 0.175
+== loop tier 2 from L111 (9 rows): K=4 C=4 belt=9 hid=0 locks=0  calib raw 0.154..0.259 median 0.204
+== goods tier 3 from L131 (8 rows): shelves=6 depth=2 empties=4 hidden=0 locks=0  calib raw 0.093..0.258 median 0.165
+== loop tier 3 from L201 (12 rows): K=5 C=4 belt=9 hid=0 locks=0  calib raw 0.200..0.314 median 0.250
+== goods tier 4 from L211 (10 rows): shelves=6 depth=3 empties=4 hidden=0 locks=0  calib raw 0.190..0.489 median 0.303
+   loop row 25/500 done (L250) mean=34.84  1s
+   goods row 25/500 done (L250) mean=44.87  1s
+== loop tier 4 from L321 (15 rows): K=5 C=4 belt=9 hid=1 locks=0  calib raw 0.258..0.367 median 0.305
+== goods tier 5 from L311 (12 rows): shelves=7 depth=3 empties=4 hidden=0 locks=0  calib raw 0.211..0.461 median 0.330
+== loop tier 5 from L471 (18 rows): K=5 C=4 belt=8 hid=1 locks=0  calib raw 0.273..0.504 median 0.363
+   loop row 50/500 done (L500) mean=53.36  2s
+== loop tier 6 from L651 (21 rows): K=6 C=4 belt=8 hid=1 locks=0  calib raw 0.346..0.629 median 0.461
+Exception in thread "world-reef" java.lang.IllegalStateException: row 3 of reef cannot be made harder than the previous row
+	at com.ngstudio.tools.Forge.run(Forge.kt:198)
+	at com.ngstudio.tools.MainKt.generate$lambda$6$lambda$5(Main.kt:38)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+== goods tier 6 from L431 (14 rows): shelves=7 depth=3 empties=4 hidden=1 locks=0  calib raw 0.304..0.629 median 0.401
+   loop row 75/500 done (L750) mean=65.55  3s
+== loop tier 7 from L861 (25 rows): K=6 C=4 belt=8 hid=1 locks=1  calib raw 0.405..0.630 median 0.520
+   goods row 50/500 done (L500) mean=65.65  3s
+   loop row 100/500 done (L1000) mean=76.25  3s
+== loop tier 8 from L1111 (28 rows): K=6 C=4 belt=7 hid=1 locks=1  calib raw 0.496..0.909 median 0.717
+== goods tier 7 from L571 (16 rows): shelves=8 depth=3 empties=4 hidden=1 locks=0  calib raw 0.300..0.685 median 0.419
+   loop row 125/500 done (L1250) mean=85.89  4s
+== loop tier 9 from L1391 (32 rows): K=6 C=5 belt=7 hid=1 locks=1  calib raw 0.774..1.211 median 0.985
+   loop row 150/500 done (L1500) mean=94.85  5s
+== goods tier 8 from L731 (18 rows): shelves=8 depth=3 empties=3 hidden=1 locks=0  calib raw 0.348..0.646 median 0.466
+   goods row 75/500 done (L750) mean=83.03  5s
+== loop tier 10 from L1711 (35 rows): K=6 C=5 belt=7 hid=2 locks=1  calib raw 0.876..1.251 median 1.048
+   loop row 175/500 done (L1750) mean=103.18  6s
+== goods tier 9 from L911 (20 rows): shelves=9 depth=3 empties=3 hidden=1 locks=0  calib raw 0.370..0.779 median 0.490
+   loop row 200/500 done (L2000) mean=108.14  7s
+== loop tier 11 from L2061 (39 rows): K=7 C=5 belt=7 hid=2 locks=1  calib raw 1.010..1.343 median 1.093
+   goods row 100/500 done (L1000) mean=95.43  8s
+   loop row 225/500 done (L2250) mean=115.85  10s
+== goods tier 10 from L1111 (23 rows): shelves=9 depth=4 empties=3 hidden=1 locks=0  calib raw 0.519..0.938 median 0.689
+   goods row 125/500 done (L1250) mean=106.56  14s
+== loop tier 12 from L2451 (43 rows): K=7 C=5 belt=6 hid=2 locks=1  calib raw 1.085..1.360 median 1.228
+== goods tier 11 from L1341 (25 rows): shelves=9 depth=4 empties=3 hidden=1 locks=1  calib raw 0.589..1.039 median 0.727
+   loop row 250/500 done (L2500) mean=123.28  19s
+   goods row 150/500 done (L1500) mean=116.83  22s
+== goods tier 12 from L1591 (28 rows): shelves=10 depth=4 empties=3 hidden=1 locks=1  calib raw 0.639..1.118 median 0.821
+   goods row 175/500 done (L1750) mean=126.23  31s
+== goods tier 13 from L1871 (30 rows): shelves=10 depth=4 empties=2 hidden=1 locks=1  calib raw 0.630..1.144 median 0.816
+   goods row 200/500 done (L2000) mean=135.29  42s
+   loop row 275/500 done (L2750) mean=127.38  47s
+== goods tier 14 from L2171 (33 rows): shelves=11 depth=4 empties=2 hidden=1 locks=1  calib raw 0.730..1.244 median 0.941
+   goods row 225/500 done (L2250) mean=144.01  53s
+   goods row 250/500 done (L2500) mean=149.44  68s
+== goods tier 15 from L2501 (35 rows): shelves=11 depth=5 empties=2 hidden=1 locks=1  calib raw 0.940..1.561 median 1.241
+== loop tier 13 from L2881 (47 rows): K=7 C=5 belt=6 hid=3 locks=1  calib raw 1.144..1.439 median 1.274
+   goods row 275/500 done (L2750) mean=157.49  87s
+   loop row 300/500 done (L3000) mean=134.36  89s
+== goods tier 16 from L2851 (38 rows): shelves=12 depth=5 empties=2 hidden=1 locks=1  calib raw 1.050..1.678 median 1.363
+   goods row 300/500 done (L3000) mean=164.99  111s
+   loop row 325/500 done (L3250) mean=137.76  131s
+== loop tier 14 from L3351 (51 rows): K=7 C=5 belt=6 hid=3 locks=2  calib raw 1.204..1.452 median 1.334
+== goods tier 17 from L3231 (40 rows): shelves=12 depth=5 empties=2 hidden=1 locks=2  calib raw 1.131..1.671 median 1.416
+   goods row 325/500 done (L3250) mean=172.81  157s
+   goods row 350/500 done (L3500) mean=177.28  193s
+   loop row 350/500 done (L3500) mean=144.61  196s
+== goods tier 18 from L3631 (43 rows): shelves=12 depth=5 empties=2 hidden=1 locks=2  calib raw 1.038..1.766 median 1.404
+   goods row 375/500 done (L3750) mean=184.35  238s
+   loop row 375/500 done (L3750) mean=147.96  280s
+   goods row 400/500 done (L4000) mean=188.34  281s
+== goods tier 19 from L4061 (46 rows): shelves=12 depth=5 empties=2 hidden=1 locks=2  calib raw 1.036..1.726 median 1.385
+== loop tier 15 from L3861 (55 rows): K=8 C=5 belt=6 hid=3 locks=2  calib raw 1.225..1.502 median 1.408
+   goods row 425/500 done (L4250) mean=195.43  334s
+   goods row 450/500 done (L4500) mean=199.14  373s
+== goods tier 20 from L4521 (48 rows): shelves=12 depth=5 empties=2 hidden=1 locks=2  calib raw 1.104..1.763 median 1.388
+   loop row 400/500 done (L4000) mean=154.39  435s
+   goods row 475/500 done (L4750) mean=205.69  438s
+   goods row 500/500 done (L5000) mean=209.33  468s
+== goods: wrote 5000 levels in 469s
+== goods: wrote 366 daily challenges (shelves=8 depth=3 empties=4 hidden=1 locks=0)
+   loop row 425/500 done (L4250) mean=157.49  614s
+== loop tier 16 from L4411 (59 rows): K=8 C=5 belt=6 hid=4 locks=2  calib raw 1.302..1.575 median 1.469
+   loop row 450/500 done (L4500) mean=163.59  796s
+   loop row 475/500 done (L4750) mean=166.55  932s
+   loop row 500/500 done (L5000) mean=169.58  1297s
+== loop: wrote 5000 levels in 1297s
+== loop: wrote 366 daily challenges (K=5 C=4 belt=8 hid=1 locks=0)
+ALL DONE in 1297s

@@ -1,0 +1,62 @@
+[PASS] Structure :: unit tests + debug/release builds 
+[PASS] Structure :: debug APK exists 
+[PASS] Structure :: release APK exists 
+[PASS] Structure :: release APK size < 30 MB - 15.4 MB
+[PASS] Structure :: targetSdk >= 36 (Play requirement) - targetSdk=37
+[PASS] Structure :: only VIBRATE permission (no INTERNET, no data access) - android.permission.VIBRATE, com.ngstudio.sorting.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+[PASS] Structure :: app label is Lumo Sort 
+[PASS] Structure :: manifest declares appCategory=game 
+[PASS] Structure :: all level files, legal pages and fonts packaged 
+[PASS] Structure :: water: 5000 levels + 366 daily - 5000 / 366
+[PASS] Structure :: bird: 5000 levels + 366 daily - 5000 / 366
+[PASS] Structure :: nut: 5000 levels + 366 daily - 5000 / 366
+[PASS] Structure :: rope: 5000 levels + 366 daily - 5000 / 366
+[PASS] Structure :: loop: 5000 levels + 366 daily - 5000 / 366
+[PASS] Structure :: goods: 5000 levels + 366 daily - 5000 / 366
+[PASS] Structure :: reef: 5000 levels + 366 daily - 5000 / 366
+[PASS] UI :: fresh launch (debug build) - 2004 ms
+[PASS] UI :: onboarding page 1: no Skip button, has 'Next' - Meet Lumo | A little firefly spirit who lights up the night sky one solved puzzle at a time. Let's help! | Next
+[PASS] UI :: onboarding page 2: no Skip button, has 'Next' - Pour & Sort | Tap a flask, then tap another to pour. Fill every flask with a single color. | Next
+[PASS] UI :: onboarding page 3: no Skip button, has 'Next' - Flocks & Bolts | Reunite bird flocks so they can fly home, and spin colorful nuts onto matching bolts. | Next
+[PASS] UI :: onboarding page 4: no Skip button, has 'Let's Play!' - Untangle | Drag rope pins into empty holes until no ropes cross. No timers, no stress — ever. | Let's Play!
+[PASS] UI :: home shows greeting + Continue button 
+[PASS] UI :: bottom bar: Play / Daily / Style / Trophies 
+[PASS] UI :: home lists all 7 worlds 
+[PASS] UI :: Daily tab renders 
+[PASS] UI :: Style tab renders 
+[PASS] UI :: Trophies tab renders 
+[PASS] UI :: settings: toggles + Terms + Privacy entries 
+[PASS] UI :: Terms of Use opens the game-themed HTML page - web view content rendered
+[PASS] UI :: Privacy Policy opens the game-themed HTML page - web view content rendered
+[PASS] UI :: level map shows Star Path with levels 
+[PASS] UI :: debug: locked level shows 'Watch Ad' dialog - Level 2 is locked | Watch a short ad to unlock this level right now. | Watch Ad | Play Level 1 | Cancel
+[PASS] UI :: debug: simulated ad completes 
+[PASS] UI :: debug: watching the ad unlocks and opens that level - AQUA LAB | Level 2 | Moves 0 | Pour the top color onto the same color or into an empty flask. | 5
+[PASS] UI :: no crash during UI walkthrough 
+[FAIL] Levels :: water L1 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L2 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L3 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L4 autoplay win - timeout (no win within 60s)
+[FAIL] Levels :: water L5 autoplay win - timeout (no win within 60s)
+Traceback (most recent call last):
+  File "/Volumes/Work/Raj/Android/Sorting/tools/qa/qa.py", line 390, in <module>
+    main()
+  File "/Volumes/Work/Raj/Android/Sorting/tools/qa/qa.py", line 384, in main
+    if "levels" in steps: levels(args)
+  File "/Volumes/Work/Raj/Android/Sorting/tools/qa/qa.py", line 288, in levels
+    line = wait_log(r"LumoQA: (WIN|NOMOVE|DEADEND)", timeout)
+  File "/Volumes/Work/Raj/Android/Sorting/tools/qa/qa.py", line 103, in wait_log
+    out = adb("logcat", "-d", "-s", "LumoQA:I", "AndroidRuntime:E")
+  File "/Volumes/Work/Raj/Android/Sorting/tools/qa/qa.py", line 49, in adb
+    return run([ADB] + list(args), timeout=timeout)[1]
+  File "/Volumes/Work/Raj/Android/Sorting/tools/qa/qa.py", line 44, in run
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1980, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1178, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/Users/ngd_vi/Library/Android/sdk/platform-tools/adb', 'logcat', '-d', '-s', 'LumoQA:I', 'AndroidRuntime:E']' timed out after 60 seconds

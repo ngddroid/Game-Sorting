@@ -1,0 +1,15 @@
+water: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery L141, capacity 5 L461, color lock L791, capacity 6 L2751
+bird: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery L101, sleepy birds L231, vines L541, capacity 5 L1401
+nut: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery L181, capacity 5 L291, color lock L771, capacity 6 L1831
+rope: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: fixed screws L81, three-peg ropes L181, short ropes L781, rocks L1091
+loop: 5000 levels, 0 problems; row-increase failures: 0
+   first appearance: mystery candy L321, sealed jar L861, tall jars L1391
+goods: 5000 levels, 1 problems; row-increase failures: 0
+   first appearance: deep stock (3+ layers) L211, hidden stock L431, padlocked cubby L1341
+   ! L3 duplicate
+MISSING app/src/main/assets/levels/reef.txt
+VALIDATION FAILED
