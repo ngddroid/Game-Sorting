@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,6 +67,7 @@ import com.ngstudio.sorting.data.Levels
 import com.ngstudio.sorting.data.Store
 import com.ngstudio.sorting.data.StyleCatalog
 import com.ngstudio.sorting.data.StyleItem
+import com.ngstudio.sorting.data.shownWorlds
 import com.ngstudio.sorting.engine.Backdrops
 import com.ngstudio.sorting.engine.BirdPainter
 import com.ngstudio.sorting.engine.NutPainter
@@ -84,7 +86,12 @@ val worldColors = mapOf(
 fun HomeScreen(initialTab: Int) {
     var tab by remember { mutableIntStateOf(initialTab) }
     var giftOpen by remember { mutableStateOf(false) }
+    var exitOpen by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { Audio.playMusic(Track.MENU) }
+    // Home is the root screen: back first returns to the Play tab, then asks before leaving the app
+    androidx.activity.compose.BackHandler(enabled = Nav.stack.size == 1 && !exitOpen && !giftOpen) {
+        if (tab != 0) { Audio.play(Sfx.BACK); tab = 0 } else { Audio.play(Sfx.POPUP); exitOpen = true }
+    }
     NightSky {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             HomeTopBar(onGift = { giftOpen = true })
@@ -101,6 +108,112 @@ fun HomeScreen(initialTab: Int) {
             BottomBar(tab) { tab = it }
         }
         if (giftOpen) GiftDialog { giftOpen = false }
+        if (exitOpen) ExitDialog(onStay = { exitOpen = false })
+        // after a few wins, offer the daily reminder once (this is also where Android asks for notification permission)
+        var reminderPrompt by remember { mutableStateOf(!Store.settings.reminderAsked && !Store.settings.reminder && Store.stats.levels >= 3) }
+        if (reminderPrompt && !giftOpen && !exitOpen) ReminderPrompt { reminderPrompt = false }
+        // a downloaded Play update is waiting
+        if (com.ngstudio.sorting.data.InAppUpdate.readyToInstall) UpdateReadyCard(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 86.dp))
+    }
+}
+
+/** Themed opt-in for the daily reminder (and, on Android 13+, the notification permission). */
+@Composable
+private fun ReminderPrompt(onDone: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val s = Store.settings
+    val finish = { on: Boolean ->
+        s.markReminderAsked(); s.setReminder(on); com.ngstudio.sorting.data.Reminder.sync(ctx)
+        com.ngstudio.sorting.data.Telemetry.reminder(on, "prompt"); onDone()
+    }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted -> finish(granted) }
+    LaunchedEffect(Unit) { Audio.play(Sfx.POPUP) }
+    Scrim {
+        PopIn {
+            Panel(Modifier.padding(28.dp), glow = LColors.Gold) {
+                Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+                    GameIcon(Icon.CALENDAR, Modifier.size(64.dp).offset(x = 16.dp, y = (-6).dp), LColors.Purple)
+                    Lumo(Modifier.align(Alignment.BottomStart), size = 64.dp, mood = 1)
+                }
+                Text(stringResource(R.string.reminder_prompt_t), style = titleStyle(24.sp))
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.reminder_prompt_b), style = bodyStyle(15.sp, LColors.Cream).copy(textAlign = TextAlign.Center), modifier = Modifier.width(250.dp))
+                Spacer(Modifier.height(16.dp))
+                CandyButton(stringResource(R.string.reminder_prompt_yes), Modifier.width(240.dp), icon = Icon.CHECK) {
+                    if (com.ngstudio.sorting.data.Reminder.needsPermission(ctx) && android.os.Build.VERSION.SDK_INT >= 33) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    else finish(true)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.reminder_prompt_no), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { Audio.play(Sfx.BACK); finish(false) })
+            }
+        }
+    }
+}
+
+/** "Update ready" card: a Play update finished downloading in the background. */
+@Composable
+private fun UpdateReadyCard(modifier: Modifier) {
+    Row(
+        modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(Brush.horizontalGradient(listOf(LColors.Teal, LColors.Purple)))
+            .border(2.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(20.dp)).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Lumo(size = 44.dp, mood = 1)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.update_ready), style = titleStyle(15.sp).copy(textAlign = TextAlign.Start), modifier = Modifier.weight(1f))
+        CandyButton(stringResource(R.string.update_restart), Modifier.width(110.dp), height = 42.dp, fontSize = 15.sp) {
+            com.ngstudio.sorting.data.InAppUpdate.install()
+        }
+    }
+}
+
+/** "Leaving so soon?" — night-sky panel with a sleepy moon, a reason to come back, Stay / Exit. */
+@Composable
+private fun ExitDialog(onStay: () -> Unit) {
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    val dailyLeft = remember { shownWorlds.count { !Store.daily.isDone(it) } }
+    val streak = remember { Store.daily.streak() }
+    val playedToday = remember { Store.daily.anyDone(Store.daily.today()) }
+    val reason = when {
+        streak > 0 && !playedToday -> stringResource(R.string.exit_streak_risk, streak)
+        dailyLeft > 0 -> stringResource(R.string.exit_daily_left, dailyLeft)
+        streak > 0 -> stringResource(R.string.exit_streak_safe, streak)
+        else -> stringResource(R.string.exit_default)
+    }
+    val stay = { Audio.play(Sfx.BACK); onStay() }
+    androidx.activity.compose.BackHandler { stay() }
+    val tw by rememberInfiniteTransition(label = "ex").animateFloat(0f, 6.28f, infiniteRepeatable(tween(3000, easing = LinearEasing)), label = "t")
+    Scrim(onDismiss = stay) {
+        PopIn {
+            Panel(Modifier.padding(28.dp), glow = LColors.Purple) {
+                Box(Modifier.size(width = 200.dp, height = 110.dp), contentAlignment = Alignment.Center) {
+                    // crescent moon + twinkling stars behind Lumo
+                    Canvas(Modifier.fillMaxSize()) {
+                        val mx = size.width * 0.72f; val my = size.height * 0.34f; val mr = size.height * 0.26f
+                        drawCircle(LColors.Gold.copy(alpha = 0.18f), mr * 1.6f, Offset(mx, my))
+                        drawCircle(LColors.Gold, mr, Offset(mx, my))
+                        drawCircle(Color(0xFF2A1458), mr * 0.86f, Offset(mx + mr * 0.42f, my - mr * 0.22f))
+                        val pts = listOf(0.12f to 0.25f, 0.28f to 0.08f, 0.9f to 0.78f, 0.06f to 0.7f, 0.5f to 0.12f)
+                        pts.forEachIndexed { k, (fx, fy) ->
+                            val a = 0.35f + 0.45f * ((kotlin.math.sin(tw + k * 1.3f) + 1f) / 2f)
+                            drawCircle(Color.White.copy(alpha = a), (if (k % 2 == 0) 2.2f else 1.6f) * density, Offset(size.width * fx, size.height * fy))
+                        }
+                    }
+                    Lumo(Modifier.align(Alignment.BottomCenter).offset(x = (-18).dp), size = 92.dp, mood = 0)
+                }
+                Text(stringResource(R.string.exit_title), style = titleStyle(26.sp))
+                Spacer(Modifier.height(6.dp))
+                Text(reason, style = bodyStyle(15.sp, LColors.Cream).copy(textAlign = TextAlign.Center), modifier = Modifier.width(250.dp))
+                Spacer(Modifier.height(18.dp))
+                CandyButton(stringResource(R.string.exit_stay), Modifier.width(240.dp), icon = Icon.PLAY, onClick = stay)
+                Spacer(Modifier.height(10.dp))
+                CandyButton(stringResource(R.string.exit_leave), Modifier.width(240.dp), color = LColors.Plum, textColor = Color.White, height = 48.dp, fontSize = 17.sp) {
+                    Audio.play(Sfx.BACK)
+                    activity?.finish()
+                }
+            }
+        }
     }
 }
 
@@ -157,7 +270,7 @@ private fun BottomBar(tab: Int, onTab: (Int) -> Unit) {
 // ------------------------------------------------------------------ Play tab
 @Composable
 private fun PlayTab(onDaily: () -> Unit) {
-    val last = Store.flags.lastWorld()
+    val last = Store.flags.lastWorld().takeIf { it in shownWorlds } ?: shownWorlds.first()
     val lastProgress = Store.progress.getValue(last)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -175,7 +288,7 @@ private fun PlayTab(onDaily: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         SectionTitle(stringResource(R.string.worlds))
         Spacer(Modifier.height(8.dp))
-        val worlds = World.entries
+        val worlds = shownWorlds
         for (pair in worlds.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (wd in pair) WorldCard(wd, Modifier.weight(1f))
@@ -242,7 +355,7 @@ private fun WorldCard(w: World, modifier: Modifier) {
 @Composable
 private fun NewWorldsCard(modifier: Modifier) {
     val done = Store.totalCompleted()
-    val total = LEVELS_PER_WORLD * World.entries.size
+    val total = LEVELS_PER_WORLD * shownWorlds.size
     Column(
         modifier.clip(RoundedCornerShape(26.dp)).background(Brush.verticalGradient(listOf(Color(0x553C1D78), Color(0x55120728))))
             .border(2.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(26.dp)).padding(14.dp),
@@ -263,7 +376,7 @@ private fun NewWorldsCard(modifier: Modifier) {
 
 @Composable
 private fun DailyBanner(onClick: () -> Unit) {
-    val done = World.entries.count { Store.daily.isDone(it) }
+    val done = shownWorlds.count { Store.daily.isDone(it) }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
             .background(Brush.horizontalGradient(listOf(LColors.Magenta, LColors.Purple)))
@@ -275,7 +388,7 @@ private fun DailyBanner(onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.daily_challenges), style = titleStyle(19.sp).copy(textAlign = TextAlign.Start))
-            Text(stringResource(R.string.daily_progress, done, World.entries.size, Store.daily.streak()), style = bodyStyle(13.sp, LColors.Cream))
+            Text(stringResource(R.string.daily_progress, done, shownWorlds.size, Store.daily.streak()), style = bodyStyle(13.sp, LColors.Cream))
         }
         GameIcon(Icon.NEXT, Modifier.size(20.dp))
     }
@@ -292,8 +405,9 @@ private fun DailyTab() {
             Text(stringResource(R.string.daily_challenges), style = titleStyle(26.sp), modifier = Modifier.weight(1f))
             Chip(Icon.FLAME, stringResource(R.string.streak_n, streak), LColors.Coral)
         }
+        StreakBonusTrack(streak, v)
         Spacer(Modifier.height(10.dp))
-        for (w in World.entries) {
+        for (w in shownWorlds) {
             val done = remember(v) { Store.daily.isDone(w) }
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(20.dp))
@@ -319,6 +433,32 @@ private fun DailyTab() {
         Spacer(Modifier.height(6.dp))
         GiftTrack(v)
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** Seven flames that fill as the streak grows; the 7th pays [Daily.STREAK_BONUS] coins. */
+@Composable
+private fun StreakBonusTrack(streak: Int, version: Int) {
+    val left = remember(version) { Store.daily.daysToStreakBonus() }
+    val playedToday = remember(version) { Store.daily.anyDone(Store.daily.today()) }
+    val filled = if (playedToday && streak > 0 && streak % Daily.STREAK_LENGTH == 0) Daily.STREAK_LENGTH else streak % Daily.STREAK_LENGTH
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(Color(0x55120728)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            for (i in 0 until Daily.STREAK_LENGTH) {
+                val on = i < filled
+                Box(Modifier.weight(1f).height(26.dp).background(if (on) LColors.Coral else Color(0x22FFFFFF), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                    if (i == Daily.STREAK_LENGTH - 1) GameIcon(Icon.COIN, Modifier.size(16.dp), if (on) Color.White else LColors.Gold)
+                    else GameIcon(Icon.FLAME, Modifier.size(14.dp), if (on) Color.White else Color.White.copy(alpha = 0.3f))
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        val text = when {
+            filled == Daily.STREAK_LENGTH -> stringResource(R.string.streak_bonus_earned, Daily.STREAK_BONUS)
+            left == 1 -> stringResource(R.string.streak_bonus_today, Daily.STREAK_BONUS)
+            else -> stringResource(R.string.streak_bonus_in, left, Daily.STREAK_BONUS)
+        }
+        Text(text, style = bodyStyle(12.sp, LColors.Cream))
     }
 }
 
@@ -392,7 +532,7 @@ private fun GiftDialog(onClose: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 if (got < 0 && !claimed) CandyButton(stringResource(R.string.claim), Modifier.width(200.dp)) {
                     val i = Store.daily.claimGift()
-                    if (i >= 0) { Store.economy.addCoins(Daily.GIFT_COINS[i]); Audio.play(Sfx.GIFT); got = i }
+                    if (i >= 0) { Store.economy.addCoins(Daily.GIFT_COINS[i]); Audio.play(Sfx.GIFT); com.ngstudio.sorting.data.Telemetry.earnCoins(Daily.GIFT_COINS[i], "daily_gift"); got = i }
                 } else CandyButton(stringResource(R.string.great), Modifier.width(200.dp), color = LColors.Teal, onClick = onClose)
             }
         }
@@ -409,12 +549,17 @@ private fun StyleTab() {
         Text(stringResource(R.string.style_studio), style = titleStyle(26.sp))
         Text(stringResource(R.string.style_sub), style = bodyStyle(13.sp, LColors.TextDim), modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (w in World.entries) {
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (w in shownWorlds) {
                 val sel = w == world
                 Box(
                     Modifier.clip(RoundedCornerShape(14.dp)).background(if (sel) worldColors.getValue(w) else Color(0x33FFFFFF))
-                        .clickableNoRipple { world = w }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        .clickableNoRipple { if (!sel) { Audio.play(Sfx.TOGGLE); world = w } }.padding(horizontal = 14.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(worldName(w), style = bodyStyle(12.sp, if (sel) LColors.Ink else Color.White)) }
             }
@@ -442,11 +587,11 @@ private fun StyleTab() {
                     if (short) Text(stringResource(R.string.not_enough_coins), style = bodyStyle(14.sp, LColors.Coral))
                     Spacer(Modifier.height(14.dp))
                     CandyButton(stringResource(R.string.buy_for, item.price), Modifier.width(220.dp), icon = Icon.COIN) {
-                        if (Store.economy.spend(item.price)) { Store.style.buy(item.id); Store.style.equip(item.slot, item.index); Audio.play(Sfx.UNLOCK); pending = null }
+                        if (Store.economy.spend(item.price)) { Store.style.buy(item.id); Store.style.equip(item.slot, item.index); Audio.play(Sfx.UNLOCK); com.ngstudio.sorting.data.Telemetry.spendCoins(item.price, "style_" + item.id); pending = null }
                         else { short = true; Audio.play(Sfx.ERROR) }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { pending = null })
+                    Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { Audio.play(Sfx.BACK); pending = null })
                 }
             }
         }
@@ -539,6 +684,7 @@ private fun TrophiesTab() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Text(stringResource(R.string.tab_trophies), style = titleStyle(26.sp))
         Spacer(Modifier.height(10.dp))
+        if (st.levels == 0) FirstRunStats() else {
         val stats = listOf(
             stringResource(R.string.st_levels) to "${st.levels}", stringResource(R.string.st_stars) to "${Store.totalStars()}",
             stringResource(R.string.st_perfect) to "${st.perfect}", stringResource(R.string.st_novas) to "${st.novas}",
@@ -556,10 +702,24 @@ private fun TrophiesTab() {
             }
             Spacer(Modifier.height(8.dp))
         }
+        }
         Spacer(Modifier.height(8.dp))
-        SectionTitle(stringResource(R.string.achievements))
+        val all = Achievements.all
+        val unlocked = remember(v) { all.count { Store.flags.claimed(it.id) } }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle(stringResource(R.string.achievements), Modifier.weight(1f))
+            Text(stringResource(R.string.unlocked_of, unlocked, all.size), style = bodyStyle(12.sp, LColors.Gold))
+        }
         Spacer(Modifier.height(6.dp))
-        val list = remember(v) { Achievements.all.sortedBy { a -> when { Store.flags.claimed(a.id) -> 2; a.progress() >= a.target -> 0; else -> 1 } } }
+        // Achievements come in chains (e.g. "Aqua Lab ×10 → ×50 → ×100"). Show only what matters per chain:
+        // every reward ready to claim, then the next tier being worked on (or the top tier once the chain is done).
+        val list = remember(v) {
+            all.groupBy { it.id.substringBeforeLast('.', it.id) }.values.flatMap { chain ->
+                val ready = chain.filter { !Store.flags.claimed(it.id) && it.progress() >= it.target }
+                val next = chain.firstOrNull { !Store.flags.claimed(it.id) && it.progress() < it.target }
+                ready + listOfNotNull(next ?: chain.last().takeIf { ready.isEmpty() })
+            }.sortedBy { a -> when { Store.flags.claimed(a.id) -> 2; a.progress() >= a.target -> 0; else -> 1 } }
+        }
         for (a in list) {
             val prog = a.progress().coerceAtMost(a.target)
             val claimed = Store.flags.claimed(a.id)
@@ -584,12 +744,34 @@ private fun TrophiesTab() {
                 }
                 Spacer(Modifier.width(10.dp))
                 if (ready) CandyButton("+${a.reward}", Modifier.width(84.dp), height = 38.dp, fontSize = 14.sp) {
-                    Store.flags.claim(a.id); Store.economy.addCoins(a.reward); Audio.play(Sfx.ACHIEVEMENT)
-                } else Text("$prog/${a.target}", style = bodyStyle(12.sp, LColors.TextDim))
+                    Store.flags.claim(a.id); Store.economy.addCoins(a.reward); Audio.play(Sfx.ACHIEVEMENT); com.ngstudio.sorting.audio.Haptics.click(); com.ngstudio.sorting.data.Telemetry.achievement(a.id); com.ngstudio.sorting.data.Telemetry.earnCoins(a.reward, "achievement")
+                } else if (claimed) Text(stringResource(R.string.done), style = bodyStyle(12.sp, LColors.Green))
+                else Text("$prog/${a.target}", style = bodyStyle(12.sp, LColors.TextDim))
             }
         }
         Spacer(Modifier.height(20.dp))
     }
+}
+
+/** Shown on the Trophies tab before the first win, instead of a grid of zeros. */
+@Composable
+private fun FirstRunStats() {
+    val last = Store.flags.lastWorld().takeIf { it in shownWorlds } ?: shownWorlds.first()
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0x55120728))
+            .border(1.5.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(22.dp)).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Lumo(size = 72.dp, mood = 1)
+        Text(stringResource(R.string.stats_empty_t), style = titleStyle(19.sp))
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(R.string.stats_empty_b), style = bodyStyle(13.sp, LColors.TextDim).copy(textAlign = TextAlign.Center))
+        Spacer(Modifier.height(12.dp))
+        CandyButton(stringResource(R.string.play_first_level), Modifier.width(230.dp), height = 50.dp, fontSize = 18.sp, icon = Icon.PLAY) {
+            Nav.push(Route.Game(last, Store.progress.getValue(last).current))
+        }
+    }
+    Spacer(Modifier.height(8.dp))
 }
 
 @Suppress("unused") private val unusedOffset = Offset.Zero

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Privacy Policy · Lumo Sort</title>
+<style>
+  @font-face { font-family: "Fredoka"; src: url("../fonts/fredoka.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url("../fonts/nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+
+  :root {
+    --night: #1B0B3B; --violet: #2A1458; --magenta: #B3368C; --gold: #FFC23D;
+    --teal: #2EC4B6; --purple: #8E5CFF; --coral: #FF6B6B; --sky: #4CC9F0;
+    --text: #F3ECFF; --muted: #CDBFEA; --card: rgba(255, 255, 255, 0.065); --line: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16.5px; line-height: 1.6; overflow-x: hidden; overflow-wrap: break-word;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(179, 54, 140, 0.50), transparent 52%),
+      radial-gradient(circle at 100% 28%, rgba(76, 201, 240, 0.16), transparent 46%),
+      radial-gradient(circle at 0% 85%, rgba(142, 92, 255, 0.20), transparent 50%),
+      linear-gradient(180deg, var(--violet) 0%, var(--night) 55%, #12072A 100%);
+  }
+  /* sprinkled stars */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.55;
+    background-image:
+      radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent 60%),
+      radial-gradient(1px 1px at 120px 80px, #fff, transparent 60%),
+      radial-gradient(1.6px 1.6px at 160px 150px, #FFF3B0, transparent 60%),
+      radial-gradient(1px 1px at 60px 170px, #fff, transparent 60%),
+      radial-gradient(1.2px 1.2px at 200px 30px, #BDF4FF, transparent 60%);
+    background-size: 230px 210px;
+  }
+  .wrap { position: relative; max-width: 720px; margin: 0 auto; padding: 18px 16px 40px; }
+
+  .hero {
+    position: relative; display: flex; align-items: center; gap: 16px;
+    padding: 20px 18px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, rgba(142, 92, 255, 0.38), rgba(179, 54, 140, 0.34));
+    box-shadow: 0 0 32px rgba(179, 54, 140, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .lumo {
+    position: relative; flex: 0 0 auto; width: 62px; height: 62px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 32%, #FFFFF0 0%, #FFF3B0 34%, #FFD45C 70%, #F2A21E 100%);
+    box-shadow: 0 0 22px 6px rgba(255, 194, 61, 0.55), 0 0 60px 10px rgba(255, 194, 61, 0.22);
+  }
+  .lumo::before, .lumo::after {
+    content: ""; position: absolute; top: 24px; width: 9px; height: 13px; border-radius: 50%;
+    background: radial-gradient(circle at 62% 30%, #fff 0 22%, #2A1458 26%);
+  }
+  .lumo::before { left: 18px; }
+  .lumo::after { right: 18px; }
+  .lumo i {
+    position: absolute; top: 37px; width: 10px; height: 6px; border-radius: 50%; background: rgba(255, 122, 138, 0.55);
+  }
+  .lumo i:first-child { left: 7px; }
+  .lumo i:last-child { right: 7px; }
+  .hero h1 {
+    margin: 0; font-family: "Fredoka", "Nunito", system-ui, sans-serif; font-weight: 700;
+    font-size: 30px; line-height: 1.15; letter-spacing: 0.3px;
+    background: linear-gradient(180deg, #FFF6C8, #FFB22E); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 2px 18px rgba(255, 194, 61, 0.25);
+  }
+  .hero p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+  .chip {
+    font-weight: 800; font-size: 14px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(46, 196, 182, 0.16); border: 1px solid rgba(46, 196, 182, 0.55); color: #C9FFF8;
+  }
+  .chip.gold { background: rgba(255, 194, 61, 0.14); border-color: rgba(255, 194, 61, 0.55); color: #FFF0C2; }
+  .chip.sky { background: rgba(76, 201, 240, 0.14); border-color: rgba(76, 201, 240, 0.55); color: #D6F6FF; }
+
+  .card {
+    margin: 14px 0; padding: 16px 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 0 0 1px rgba(142, 92, 255, 0.10), 0 10px 26px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .card h2 {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 8px;
+    font-family: "Fredoka", "Nunito", system-ui, sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; color: #FFFFFF;
+  }
+  .num {
+    flex: 0 0 auto; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFE9A0, var(--gold) 60%, #E59A12);
+    color: var(--violet); font-family: "Fredoka", system-ui, sans-serif; font-weight: 700; font-size: 16px;
+    box-shadow: 0 0 12px rgba(255, 194, 61, 0.45);
+  }
+  .card p { margin: 0 0 10px; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  .card ul { margin: 0 0 10px; padding-left: 22px; }
+  .card li { margin: 4px 0; }
+  .card li::marker { color: var(--gold); }
+  strong { color: #FFFFFF; font-weight: 800; }
+  a { color: #7FE3FF; text-decoration: underline; text-underline-offset: 2px; }
+  .ph { color: #FFE08A; font-weight: 800; }
+
+  .top {
+    display: inline-block; margin: 18px 0 6px; padding: 10px 20px; border-radius: 999px; text-decoration: none;
+    font-family: "Fredoka", system-ui, sans-serif; font-weight: 600; color: var(--violet);
+    background: linear-gradient(180deg, #FFE08A, var(--gold)); box-shadow: 0 4px 0 #C7820E, 0 0 18px rgba(255, 194, 61, 0.4);
+  }
+  .foot { margin-top: 8px; color: var(--muted); font-size: 14px; text-align: center; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+  <header class="hero">
+    <div class="lumo" aria-hidden="true"><i></i><i></i></div>
+    <div>
+      <h1>Privacy Policy</h1>
+      <p>Lumo Sort &middot; Effective [date of the release that adds Firebase]</p>
+    </div>
+  </header>
+
+  <div class="chips" aria-label="Summary">
+    <span class="chip">No account or sign-in</span>
+    <span class="chip gold">No ads, nothing sold</span>
+    <span class="chip sky">Analytics you can switch off</span>
+  </div>
+
+  <section class="card">
+    <h2><span class="num">1</span>Who we are</h2>
+    <p>Lumo Sort (the &ldquo;game&rdquo;) is a puzzle game made by <span class="ph">[Developer Name]</span> (&ldquo;we&rdquo;, &ldquo;us&rdquo;). This policy explains, in plain language, what happens to information when you play the current version of the game.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>The short version</h2>
+    <ul>
+      <li>There is no account, sign-in or player profile, and no advertising.</li>
+      <li>To fix crashes and make the game better, the game uses <strong>Google Firebase</strong> to send <strong>anonymous gameplay statistics</strong> and <strong>crash reports</strong>. You can turn this off at any time in <strong>Settings &rarr; Share usage &amp; crash data</strong>.</li>
+      <li>We can send occasional <strong>game news</strong> as push notifications. You can turn these off in <strong>Settings &rarr; Game news</strong> or in Android&rsquo;s notification settings.</li>
+      <li>We never ask for your name, email, contacts, photos or location, and we never sell data.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>Information we collect</h2>
+    <p>While <strong>Share usage &amp; crash data</strong> is on (the default), the game sends the following through Google Firebase:</p>
+    <ul>
+      <li><strong>Gameplay events (Firebase Analytics):</strong> for example which world and level you started or finished, stars, number of moves, boosters used, coins earned or spent, daily challenges and trophies. Firebase adds general technical information such as device model, Android version, app version, country (derived from the network, not GPS) and a random app-instance ID.</li>
+      <li><strong>Crash reports (Firebase Crashlytics):</strong> if the game crashes, a report with the error, device model, Android version, app version, the level you were playing and a random installation ID.</li>
+      <li><strong>Push messaging (Firebase Cloud Messaging):</strong> a random token so that news messages can reach the device. It is not linked to your identity.</li>
+    </ul>
+    <p>We do <strong>not</strong> collect your name, email address, phone number, contacts, photos, precise location or advertising ID, and the game does not show ads.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>What is saved on your device</h2>
+    <p>To remember your game, the app saves a small amount of information <strong>only on your own device</strong>, in the app&rsquo;s private storage:</p>
+    <ul>
+      <li>your progress: unlocked and completed levels, stars, coins, boosters, achievements, styles and daily streak;</li>
+      <li>your settings: music, sound effects, haptics, color-blind patterns, reduced motion, reminders and similar options.</li>
+    </ul>
+    <p>It is deleted when you uninstall the game or choose <strong>Settings &rarr; Reset progress</strong>. Depending on your device settings, Android&rsquo;s own backup feature may include this game data in your personal device backup; that backup is managed by your device and your Google account settings, not by us.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>Permissions</h2>
+    <ul>
+      <li><strong>Internet / network state:</strong> to send the statistics and crash reports described above, receive news messages and check Google Play for updates. Every puzzle still works offline.</li>
+      <li><strong>Notifications:</strong> only if you allow them. Used for the optional daily reminder (created on your phone) and for game news. You can turn either off in <strong>Settings</strong> or in Android&rsquo;s settings.</li>
+      <li><strong>Vibration:</strong> for haptic feedback while you play (<strong>Settings &rarr; Haptics</strong>).</li>
+    </ul>
+    <p>The game does not use your camera, microphone, location, contacts or files.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">6</span>Children&rsquo;s privacy</h2>
+    <p>The game is intended for players aged 13 and over. It does not knowingly collect personal information from children, and the statistics it sends are not used to identify anyone. Parents and guardians can turn data sharing off in <strong>Settings &rarr; Share usage &amp; crash data</strong> and remove all saved game data with <strong>Reset progress</strong> or by uninstalling the game.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">7</span>Who receives the data</h2>
+    <p>The data described in section 3 is processed for us by <strong>Google</strong> (Firebase Analytics, Crashlytics and Cloud Messaging) under Google&rsquo;s terms; see <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a>. We use it only to understand how the game is played, fix problems, balance levels and send game news. We do not sell, rent or trade it, and we do not use it for advertising.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">8</span>How long it is kept and security</h2>
+    <p>Gameplay statistics are kept in Google Analytics for at most 14 months; crash reports for up to 90 days. Data is sent over encrypted connections. Game progress stays in the app&rsquo;s private storage, which Android protects from other apps.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">9</span>Changes to this policy</h2>
+    <p>If we change what the game collects, we will update this policy and the Google Play &ldquo;Data safety&rdquo; section <strong>before</strong> that version is released, and ask for your consent where the law requires it. The effective date at the top of this page changes whenever this policy changes.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">10</span>Your choices and rights</h2>
+    <ul>
+      <li>Turn off <strong>Share usage &amp; crash data</strong> at any time: sending stops immediately and the game&rsquo;s analytics ID on your device is reset.</li>
+      <li>Turn off <strong>Game news</strong> or the <strong>Daily reminder</strong>, or block notifications in Android&rsquo;s settings.</li>
+      <li>Because we do not know who you are, we cannot look up data by name; if you have a question or request about your privacy, contact us below and we will help where we can.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">11</span>Contact</h2>
+    <p><span class="ph">[Developer Name]</span><br>Email: <span class="ph">[support@example.com]</span></p>
+  </section>
+
+  <div class="center"><a class="top" href="#top">Back to top &uarr;</a></div>
+  <p class="foot">Lumo Sort &middot; Privacy Policy &middot; Effective [date of the release that adds Firebase]</p>
+</div>
+</body>
+</html>

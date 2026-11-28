@@ -63,6 +63,7 @@ import com.ngstudio.core.World
 import com.ngstudio.sorting.BuildConfig
 import com.ngstudio.sorting.R
 import com.ngstudio.sorting.audio.Audio
+import com.ngstudio.sorting.audio.Haptics
 import com.ngstudio.sorting.audio.Sfx
 import com.ngstudio.sorting.audio.Track
 import com.ngstudio.sorting.data.Economy
@@ -71,6 +72,8 @@ import com.ngstudio.sorting.engine.GameView
 import com.ngstudio.sorting.worlds.GameController
 import com.ngstudio.sorting.worlds.Mechanic
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 private enum class Buy { UNDO, HINT, SLOT }
 
@@ -146,7 +149,7 @@ fun GameScreen(route: Route.Game) {
         Box(Modifier.fillMaxWidth().height(with(density) { (WindowInsets.statusBars.getTop(this) + 0).toDp() } + 150.dp)
             .background(Brush.verticalGradient(listOf(Color(0x8C0A0418), Color(0x400A0418), Color.Transparent))))
 
-        TopHud(ctl, route, onPause = { paused = true }, onRestart = { Nav.replaceTop(route.copy(nonce = System.nanoTime())) })
+        TopHud(ctl, route, onPause = { paused = true }, onRestart = { com.ngstudio.sorting.data.Telemetry.levelRestart(route.world, route.level, ctl.moves); Nav.replaceTop(route.copy(nonce = System.nanoTime())) })
 
         if (route.level <= 3 && !route.daily && ctl.moves == 0) TutorialBanner(route.world, route.level)
 
@@ -158,7 +161,7 @@ fun GameScreen(route: Route.Game) {
 
         AnimatedVisibility(ctl.deadEnd && !ctl.won, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 118.dp),
             enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
-            DeadEndCard(onRewind = { ctl.rewindToSafety() }, onRestart = { Nav.replaceTop(route.copy(nonce = System.nanoTime())) })
+            DeadEndCard(onRewind = { ctl.rewindToSafety() }, onRestart = { com.ngstudio.sorting.data.Telemetry.levelRestart(route.world, route.level, ctl.moves); Nav.replaceTop(route.copy(nonce = System.nanoTime())) })
         }
 
         AnimatedVisibility(novaBanner, Modifier.align(Alignment.Center), enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut()) {
@@ -174,7 +177,7 @@ fun GameScreen(route: Route.Game) {
 
         if (paused) PauseDialog(
             onResume = { paused = false },
-            onRestart = { Nav.replaceTop(route.copy(nonce = System.nanoTime())) },
+            onRestart = { com.ngstudio.sorting.data.Telemetry.levelRestart(route.world, route.level, ctl.moves); Nav.replaceTop(route.copy(nonce = System.nanoTime())) },
             onMap = { if (route.daily) Nav.backHome(1) else Nav.backToMap(route.world) },
             onSettingsChanged = { ctl.applySettings(); Audio.refreshMusic() },
         )
@@ -265,7 +268,8 @@ private fun BottomHud(ctl: GameController, modifier: Modifier, onNeedBuy: (Buy) 
                     Modifier.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value }
                 } else Modifier
                 Box(pulseMod) {
-                    RoundButton(icon, size = 60.dp, color = color, badge = badge, badgeColor = if (badge == "0") Color(0xFF6E6688) else LColors.Coral, onClick = action)
+                    val empty = badge == "0"
+                    RoundButton(icon, size = 60.dp, color = color, badge = if (empty) "+" else badge, badgeColor = if (empty) LColors.GoldDark else LColors.Coral, onClick = action)
                 }
                 Text(label, style = bodyStyle(12.sp, Color.White, androidx.compose.ui.text.font.FontWeight.ExtraBold))
             }
@@ -411,6 +415,7 @@ fun ToggleRound(icon: Icon, on: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun BuyDialog(b: Buy, ctl: GameController, onClose: () -> Unit, onWatchAd: ((() -> Unit)) -> Unit) {
+    val owned = when (b) { Buy.UNDO -> Store.economy.undos; Buy.HINT -> Store.economy.hints; Buy.SLOT -> Store.economy.slots }
     val (title, price, icon) = when (b) {
         Buy.UNDO -> Triple(stringResource(R.string.buy_undo), Economy.PRICE_UNDO_PACK, Icon.UNDO)
         Buy.HINT -> Triple(stringResource(R.string.buy_hint), Economy.PRICE_HINT, Icon.HINT)
@@ -424,9 +429,13 @@ private fun BuyDialog(b: Buy, ctl: GameController, onClose: () -> Unit, onWatchA
                 Box(Modifier.size(70.dp).background(LColors.Purple, CircleShape), contentAlignment = Alignment.Center) { GameIcon(icon, Modifier.size(38.dp)) }
                 Spacer(Modifier.height(10.dp))
                 Text(title, style = titleStyle(22.sp))
+                Text(stringResource(R.string.you_have_n, owned), style = bodyStyle(13.sp, LColors.TextDim))
                 Spacer(Modifier.height(6.dp))
                 Chip(Icon.COIN, "${Store.economy.coins}", LColors.GoldDark)
-                if (notEnough) { Spacer(Modifier.height(6.dp)); Text(stringResource(R.string.not_enough_coins), style = bodyStyle(14.sp, LColors.Coral)) }
+                if (notEnough) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.need_more_coins, (price - Store.economy.coins).coerceAtLeast(1)), style = bodyStyle(14.sp, LColors.Coral))
+                }
                 Spacer(Modifier.height(14.dp))
                 CandyButton(stringResource(R.string.buy_for, price), Modifier.width(240.dp), icon = Icon.COIN) {
                     val ok = when (b) { Buy.UNDO -> ctl.buyUndos(); Buy.HINT -> ctl.buyHint(); Buy.SLOT -> ctl.buySlot() }
@@ -442,7 +451,8 @@ private fun BuyDialog(b: Buy, ctl: GameController, onClose: () -> Unit, onWatchA
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).let { m -> m.then(Modifier) }.clickableNoRipple(onClose))
+                Text(stringResource(R.string.earn_coins_hint), style = bodyStyle(12.sp, LColors.TextDim).copy(textAlign = TextAlign.Center), modifier = Modifier.width(250.dp))
+                Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { Audio.play(Sfx.BACK); onClose() })
             }
         }
     }
@@ -452,6 +462,11 @@ private fun BuyDialog(b: Buy, ctl: GameController, onClose: () -> Unit, onWatchA
 private fun WinPanel(ctl: GameController, route: Route.Game) {
     var shownStars by remember { mutableIntStateOf(0) }
     val coins = remember { mutableIntStateOf(0) }
+    // wallet: starts at the balance before this win, then fills up as the coins fly in
+    val walletEnd = remember { Store.economy.coins }
+    val wallet = remember { mutableIntStateOf((walletEnd - ctl.coinsEarned).coerceAtLeast(0)) }
+    val walletBump = remember { Animatable(1f) }
+    val flights = remember { List(COIN_FLIGHTS) { Animatable(0f) } }
     LaunchedEffect(Unit) {
         Audio.play(Sfx.POPUP)
         delay(350)
@@ -463,6 +478,24 @@ private fun WinPanel(ctl: GameController, route: Route.Game) {
         val target = ctl.coinsEarned
         val steps = 12
         for (k in 1..steps) { coins.intValue = target * k / steps; if (k % 3 == 0) Audio.play(Sfx.COIN, 0.6f); delay(40) }
+        if (target <= 0) return@LaunchedEffect
+        delay(250)
+        if (Store.settings.reducedMotion) { wallet.intValue = walletEnd; Haptics.tick(); return@LaunchedEffect }
+        // coins hop from the "+N" chip into the wallet, one after another
+        val start = wallet.intValue
+        coroutineScope {
+            flights.forEachIndexed { i, a ->
+                launch {
+                    delay(i * 70L)
+                    a.animateTo(1f, tween(420))
+                    wallet.intValue = start + (walletEnd - start) * (i + 1) / flights.size
+                    Audio.play(Sfx.COIN, 0.45f, 1f + i * 0.04f)
+                    Haptics.tick()
+                    walletBump.snapTo(1.18f); walletBump.animateTo(1f, spring(0.45f, 600f))
+                    a.snapTo(2f) // landed: hide
+                }
+            }
+        }
     }
     val glowT = rememberInfiniteTransition(label = "win").animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "r")
     Scrim {
@@ -494,8 +527,19 @@ private fun WinPanel(ctl: GameController, route: Route.Game) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.moves_par, ctl.moves, ctl.par), style = bodyStyle(14.sp, LColors.TextDim))
+                    if (ctl.streakBonusDays > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            Modifier.background(Brush.horizontalGradient(listOf(LColors.Coral, LColors.Magenta)), RoundedCornerShape(16.dp))
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            GameIcon(Icon.FLAME, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.streak_bonus_won, ctl.streakBonusDays, com.ngstudio.sorting.data.Daily.STREAK_BONUS), style = titleStyle(14.sp))
+                        }
+                    }
                     Spacer(Modifier.height(10.dp))
-                    CoinCount(coins)
+                    CoinTransfer(coins, wallet, walletBump, flights)
                     Spacer(Modifier.height(18.dp))
                     if (route.daily) {
                         CandyButton(stringResource(R.string.home), Modifier.width(250.dp), icon = Icon.HOME) { Nav.backHome(1) }
@@ -520,10 +564,36 @@ private fun WinPanel(ctl: GameController, route: Route.Game) {
     }
 }
 
-/** Own scope: the count-up recomposes only this chip, not the whole win panel. */
+private const val COIN_FLIGHTS = 6
+
+/** "+N" chip on the left, wallet on the right, with coins arcing between them. Own scope so the count-up only recomposes this row. */
 @Composable
-private fun CoinCount(coins: androidx.compose.runtime.State<Int>) {
-    Chip(Icon.COIN, "+${coins.value}", LColors.GoldDark)
+private fun CoinTransfer(
+    coins: androidx.compose.runtime.State<Int>,
+    wallet: androidx.compose.runtime.State<Int>,
+    bump: Animatable<Float, *>,
+    flights: List<Animatable<Float, *>>,
+) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    Box(Modifier.width(250.dp).height(44.dp)) {
+        Chip(Icon.COIN, "+${coins.value}", LColors.GoldDark, Modifier.align(Alignment.CenterStart))
+        GameIcon(Icon.NEXT, Modifier.size(16.dp).align(Alignment.Center), Color.White.copy(alpha = 0.45f))
+        Box(Modifier.align(Alignment.CenterEnd).graphicsLayer { scaleX = bump.value; scaleY = bump.value }) {
+            Chip(Icon.COIN, "%,d".format(wallet.value), LColors.Purple)
+        }
+        val fromX = with(density) { 22.dp.toPx() }
+        val toX = with(density) { 200.dp.toPx() }
+        val lift = with(density) { 34.dp.toPx() }
+        for (a in flights) {
+            val t = a.value
+            if (t <= 0f || t >= 1.5f) continue
+            GameIcon(Icon.COIN, Modifier.size(20.dp).align(Alignment.CenterStart).graphicsLayer {
+                translationX = fromX + (toX - fromX) * t
+                translationY = -lift * kotlin.math.sin(Math.PI * t).toFloat()
+                val sc = 1f - 0.25f * t; scaleX = sc; scaleY = sc
+            }, LColors.Gold)
+        }
+    }
 }
 
 @Composable

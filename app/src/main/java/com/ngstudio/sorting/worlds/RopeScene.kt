@@ -39,6 +39,7 @@ import kotlin.random.Random
 class RopeGame(val level: RopeLevel) {
     val board: RopeBoard = RopeBoard.from(level)
     private val history = ArrayList<Long>()  // packed peg/from/to
+    private val historyLayer = ArrayList<Int>() // rope's stacking value before the move
     var moves = 0; private set
     val moveLog = ArrayList<Int>()
     val undoAvailable get() = history.isNotEmpty()
@@ -48,6 +49,7 @@ class RopeGame(val level: RopeLevel) {
     fun move(peg: Int, hole: Int): Boolean {
         if (!board.canMove(peg, hole)) return false
         history.add((peg.toLong() shl 40) or (board.pegHole[peg].toLong() shl 20) or hole.toLong())
+        historyLayer.add(board.layer[board.pegRope[peg]])
         board.move(peg, hole)
         moves++
         moveLog.add(peg * 4096 + hole)
@@ -58,14 +60,15 @@ class RopeGame(val level: RopeLevel) {
         if (history.isEmpty()) return false
         val h = history.removeAt(history.size - 1)
         val peg = (h shr 40).toInt(); val from = ((h shr 20) and 0xFFFFF).toInt()
-        board.move(peg, from)
+        board.move(peg, from, raise = false)
+        board.setLayer(board.pegRope[peg], historyLayer.removeAt(historyLayer.size - 1))
         if (moveLog.isNotEmpty()) moveLog.removeAt(moveLog.size - 1)
         return true
     }
 
     fun snip(r: Int) {
         board.remove(r)
-        history.clear()
+        history.clear(); historyLayer.clear()
         moveLog.add(-1 - r)
     }
 
@@ -283,16 +286,12 @@ class RopeScene(val game: RopeGame, val listener: SceneListener, val variant: In
         val pegHoleTarget = if (dragPeg >= 0 || selectedPeg >= 0) (if (dragPeg >= 0) dragPeg else selectedPeg) else -1
         if (pegHoleTarget >= 0) drawValidHoles(c, pegHoleTarget)
         drawHintHole(c)
-        // ropes: free ones first (underneath), tangled on top, dragged rope last
+        // ropes in stacking order (bottom first); the rope being dragged is held above everything
         val dragged = if (dragPeg >= 0) b.pegRope[dragPeg] else -1
-        for (pass in 0..2) for (r in 0 until b.ropeCount) {
-            if (fade[r] <= 0f) continue
-            val free = freeGlow[r] > 0.5f
-            val bucket = when { r == dragged -> 2; free -> 0; else -> 1 }
-            if (bucket == pass) drawRope(c, r)
-        }
+        val order = (0 until b.ropeCount).sortedBy { if (it == dragged) Int.MAX_VALUE else b.layer[it] }
+        for (r in order) if (fade[r] > 0f) drawRope(c, r)
         if (showCrossings && !winning) drawCrossings(c)
-        for (r in 0 until b.ropeCount) if (fade[r] > 0f) for (peg in b.pegsOf(r)) drawPeg(c, peg)
+        for (r in order) if (fade[r] > 0f) for (peg in b.pegsOf(r)) drawPeg(c, peg)
         particles.draw(c)
     }
 
@@ -380,6 +379,11 @@ class RopeScene(val game: RopeGame, val listener: SceneListener, val variant: In
             drawRopeBody(c, gg, col, a, tooLong)
         }
         lastSig[r] = sig
+        if (!winning && !dragged && b.isCovered(r)) {
+            // lies under another rope and can't be lifted yet: faded back so the rope on top stands out
+            ropeP.color = Col.alpha(0xFF2A1A10.toInt(), 0.5f * a); ropeP.strokeWidth = ropeW * 1.25f
+            c.drawPath(pth, ropeP)
+        }
         if (snipMode) {
             ropeP.color = Col.alpha(Color.WHITE, 0.25f + 0.2f * sin(time * 8f)); ropeP.strokeWidth = ropeW * 0.4f
             ropeP.pathEffect = DashPathEffect(floatArrayOf(6 * dp, 6 * dp), time * 30f)
@@ -452,7 +456,8 @@ class RopeScene(val game: RopeGame, val listener: SceneListener, val variant: In
         val col = ropeColor(r)
         val lifted = peg == dragPeg || peg == selectedPeg
         val rad = sp * (if (lifted) 0.27f else 0.22f)
-        val a = fade[r]
+        // a rope lying underneath has its pins faded too
+        val a = fade[r] * (if (!winning && !lifted && b.isCovered(r)) 0.55f else 1f)
         if (lifted) { p.color = Col.alpha(Color.BLACK, 0.3f * a); c.drawCircle(x + 3 * dp, y + 8 * dp, rad, p) }
         val spritePath = if (b.fixed[peg]) "rope/screw" else "rope/pin_${colorIndex(r)}"
         if (com.ngstudio.sorting.engine.Sprites.get(spritePath) != null) {
@@ -595,6 +600,12 @@ class RopeScene(val game: RopeGame, val listener: SceneListener, val variant: In
                 val peg = pegAt(x, y)
                 if (peg >= 0) {
                     if (b.fixed[peg]) { Audio.play(Sfx.INVALID); Haptics.bump(); listener.onInvalid(); wobble[b.pegRope[peg]] = 0.6f; return true }
+                    if (b.isCovered(b.pegRope[peg])) {
+                        // lies under another rope: it doesn't move
+                        Audio.play(Sfx.INVALID); Haptics.bump(); listener.onInvalid()
+                        wobble[b.pegRope[peg]] = 0.6f; selectedPeg = -1
+                        return true
+                    }
                     dragPeg = peg; dragX = px[peg]; dragY = py[peg]
                     hintPeg = -1
                     Audio.play(Sfx.ROPE_PICK); Haptics.tick()
@@ -619,7 +630,7 @@ class RopeScene(val game: RopeGame, val listener: SceneListener, val variant: In
                 } else {
                     val hIdx = holeAt(dragX, dragY, sp * 0.6f)
                     if (hIdx >= 0 && hIdx != b.pegHole[peg] && b.canMove(peg, hIdx)) tryMove(peg, hIdx)
-                    else if (hIdx != b.pegHole[peg]) { Audio.play(Sfx.INVALID, 0.7f); listener.onInvalid() }
+                    else if (hIdx != b.pegHole[peg]) { Audio.play(Sfx.INVALID, 0.7f); Haptics.bump(); listener.onInvalid() }
                     selectedPeg = -1
                 }
             }

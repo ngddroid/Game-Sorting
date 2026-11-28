@@ -13,6 +13,8 @@ import com.ngstudio.sorting.audio.Audio
 import com.ngstudio.sorting.ui.LumoRoot
 
 class MainActivity : ComponentActivity() {
+    private val updateLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         enableEdgeToEdge(
@@ -27,7 +29,13 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG) readTestIntent(intent)
         val t0 = System.nanoTime()
         setContent { LumoRoot() }
+        com.ngstudio.sorting.data.InAppUpdate.attach(this, updateLauncher)
         if (com.ngstudio.sorting.engine.GameView.PERF) window.decorView.post { android.util.Log.i("LumoPerf", "first frame posted ${(System.nanoTime() - t0) / 1000000}ms") }
+    }
+
+    override fun onDestroy() {
+        com.ngstudio.sorting.data.InAppUpdate.detach()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -69,5 +77,5 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() { super.onPause(); Audio.onPause() }
-    override fun onResume() { super.onResume(); Audio.onResume() }
+    override fun onResume() { super.onResume(); Audio.onResume(); com.ngstudio.sorting.data.InAppUpdate.check() }
 }

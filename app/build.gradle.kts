@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)      // reads app/google-services.json (Firebase project)
+    alias(libs.plugins.firebase.crashlytics) // uploads R8 mapping files so release crashes are readable
 }
 
 android {
@@ -55,6 +57,16 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    // Firebase: analytics, crash reports, push messages
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.messaging)
+    // Google Play in-app updates
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
+    // app-update pulls an old Fragment; the activity-result API needs 1.3+
+    implementation(libs.androidx.fragment)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

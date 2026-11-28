@@ -26,8 +26,54 @@ fun main(args: Array<String>) {
         "retutor" -> retutor(World.fromId(args[1]))
         "probe" -> probe(args.drop(1))
         "tutorials2" -> { NewTutorials.loop { println(it) }; NewTutorials.goods { println(it) }; ReefGen.tutorials { println(it) } }
+        "relayer" -> relayer(args.getOrNull(1) == "write")
         else -> println("usage: levels [water bird nut rope] | validate | calib <world>")
     }
+}
+
+/**
+ * Knot Harbor stacking rule (a rope can't be lifted while another rope lies on top of it; a moved rope goes on top):
+ * re-checks every rope level. A stored solution that is still legal is kept; otherwise the solver finds a new one and
+ * par follows its length. `relayer` only reports; `relayer write` also rewrites the level files.
+ */
+private fun relayer(write: Boolean) {
+    val threads = Runtime.getRuntime().availableProcessors()
+    val pool = Executors.newFixedThreadPool(threads)
+    for (name in listOf("rope.txt", "daily_rope.txt")) {
+        val f = File(LEVEL_DIR, name)
+        val lines = f.readLines().filter { it.isNotBlank() }
+        val out = arrayOfNulls<String>(lines.size)
+        val status = IntArray(lines.size) // 0 kept, 1 new solution, 2 unsolved
+        val oldPar = IntArray(lines.size); val newPar = IntArray(lines.size)
+        val tasks = lines.mapIndexed { i, line ->
+            Callable {
+                val parts = line.split('|')
+                val l = RopeCodec.decode(line)
+                val sol = RopeGen.decodeSolution(parts.getOrElse(9) { "" })
+                oldPar[i] = l.par
+                if (RopeSolver.replay(l, sol)) { out[i] = line; newPar[i] = l.par; return@Callable }
+                var found: IntArray? = null
+                for ((budget, w) in listOf(20_000 to 3, 80_000 to 2, 200_000 to 1)) {
+                    val r = RopeSolver.best(RopeBoard.from(l), budget, w)
+                    val m = r.moves
+                    if (m != null && RopeSolver.replay(l, m)) { found = m; break }
+                }
+                if (found == null) { status[i] = 2; out[i] = line; newPar[i] = l.par; return@Callable }
+                status[i] = 1; newPar[i] = found.size
+                out[i] = RopeCodec.encode(l.withParScore(found.size, l.score)) + "|" + RopeGen.encodeSolution(found)
+            }
+        }
+        pool.invokeAll(tasks).forEach { it.get() }
+        val changed = status.count { it == 1 }; val failed = status.indices.filter { status[it] == 2 }
+        val up = status.indices.filter { status[it] == 1 && newPar[it] > oldPar[it] }
+        println("$name: ${lines.size} levels, ${lines.size - changed - failed.size} unchanged, $changed new solutions " +
+            "(${up.size} need more moves, max +${up.maxOfOrNull { newPar[it] - oldPar[it] } ?: 0}), ${failed.size} unsolved")
+        if (up.isNotEmpty()) println("  more moves at levels: " + up.take(40).joinToString(" ") { "L${it + 1}:${oldPar[it]}->${newPar[it]}" } + if (up.size > 40) " …" else "")
+        if (failed.isNotEmpty()) println("  UNSOLVED: " + failed.take(60).joinToString(" ") { "L${it + 1}" })
+        if (write && failed.isEmpty()) { f.writeText(out.joinToString("\n") + "\n"); println("  wrote $name") }
+        else if (write) println("  NOT written ($name has unsolved levels)")
+    }
+    pool.shutdown()
 }
 
 private fun generate(worldArgs: List<String>) {

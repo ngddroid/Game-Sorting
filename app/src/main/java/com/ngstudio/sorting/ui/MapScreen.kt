@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -35,10 +38,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.draw.alpha
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -81,11 +93,39 @@ fun MapScreen(world: World) {
                 }
                 Chip(Icon.STAR, "${prog.starCount}", LColors.Purple)
             }
-            LazyColumn(state = state, modifier = Modifier.weight(1f).navigationBarsPadding()) {
-                items(LEVELS_PER_WORLD / 10, key = { it }) { row ->
-                    if (row % 5 == 0) ChapterHeader(world, row / 5)
-                    ConstellationRow(world, row, current, version, col) { level ->
-                        if (prog.isUnlocked(level)) Nav.push(Route.Game(world, level)) else { Audio.play(Sfx.POPUP); locked = level }
+            val currentRow = (current - 1) / 10
+            val scope = rememberCoroutineScope()
+            val away by remember(currentRow) {
+                derivedStateOf {
+                    val visible = state.layoutInfo.visibleItemsInfo
+                    visible.isNotEmpty() && visible.none { it.index == currentRow }
+                }
+            }
+            Box(Modifier.weight(1f).navigationBarsPadding()) {
+                LazyColumn(state = state, modifier = Modifier.fillMaxSize()) {
+                    items(LEVELS_PER_WORLD / 10, key = { it }) { row ->
+                        if (row % 5 == 0) ChapterCard(world, row / 5, version)
+                        LevelGroup(world, row, current, version, col) { level ->
+                            if (prog.isUnlocked(level)) Nav.push(Route.Game(world, level)) else { Audio.play(Sfx.POPUP); locked = level }
+                        }
+                    }
+                }
+                // "Back to Level N" pill when the current level has scrolled out of view
+                androidx.compose.animation.AnimatedVisibility(
+                    away, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp),
+                    enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut() + scaleOut(targetScale = 0.8f),
+                ) {
+                    val up = state.firstVisibleItemIndex > currentRow
+                    Row(
+                        Modifier.clip(RoundedCornerShape(24.dp)).background(LColors.Gold)
+                            .border(2.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(24.dp))
+                            .clickableNoRipple { uiTap(); scope.launch { state.animateScrollToItem((currentRow - 1).coerceAtLeast(0)) } }
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GameIcon(Icon.NEXT, Modifier.size(16.dp).graphicsLayer { rotationZ = if (up) -90f else 90f }, LColors.Ink)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.back_to_level, current), style = titleStyle(15.sp, LColors.Ink))
                     }
                 }
             }
@@ -103,84 +143,133 @@ fun MapScreen(world: World) {
     }
 }
 
+private fun chapterNames(world: World) = when (world) {
+    World.WATER -> listOf("Lagoon", "Deep Blue", "Violet Depths", "Emerald Reef")
+    World.BIRD -> listOf("Dawn", "Bright Day", "Sunset", "Dusk")
+    World.NUT -> listOf("Teal Bench", "Night Shift", "Blueprint", "Green Room")
+    World.ROPE -> listOf("Golden Hour", "Clear Sky", "Red Evening", "Twilight")
+    World.LOOP -> listOf("Bubblegum Belt", "Mint Line", "Toffee Works", "Lime Fizz")
+    World.GOODS -> listOf("First Lanterns", "Blue Hour", "Festival Lights", "Moon Stalls")
+    World.REEF -> listOf("Shallows", "Kelp Garden", "Pink Coral", "Sunlit Shelf")
+}
+
+/** Chapter = 50 levels (5 groups of 10): title, levels cleared and a progress bar. */
 @Composable
-private fun ChapterHeader(world: World, chapter: Int) {
-    val names = when (world) {
-        World.WATER -> listOf("Lagoon", "Deep Blue", "Violet Depths", "Emerald Reef")
-        World.BIRD -> listOf("Dawn", "Bright Day", "Sunset", "Dusk")
-        World.NUT -> listOf("Teal Bench", "Night Shift", "Blueprint", "Green Room")
-        World.ROPE -> listOf("Golden Hour", "Clear Sky", "Red Evening", "Twilight")
-        World.LOOP -> listOf("Bubblegum Belt", "Mint Line", "Toffee Works", "Lime Fizz")
-        World.GOODS -> listOf("First Lanterns", "Blue Hour", "Festival Lights", "Moon Stalls")
-        World.REEF -> listOf("Shallows", "Kelp Garden", "Pink Coral", "Sunlit Shelf")
-    }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f).height(2.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, LColors.Gold))))
-        Text(stringResource(R.string.chapter_n, chapter + 1, names[chapter % names.size]), style = titleStyle(15.sp, LColors.Gold), modifier = Modifier.padding(horizontal = 10.dp))
-        Box(Modifier.weight(1f).height(2.dp).background(Brush.horizontalGradient(listOf(LColors.Gold, Color.Transparent))))
+private fun ChapterCard(world: World, chapter: Int, version: Int) {
+    val prog = Store.progress.getValue(world)
+    val first = chapter * 50 + 1
+    val last = minOf(first + 49, LEVELS_PER_WORLD)
+    val total = last - first + 1
+    val done = remember(version, chapter) { (first..last).count { prog.isCompleted(it) } }
+    val names = chapterNames(world)
+    Column(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)
+            .clip(RoundedCornerShape(20.dp)).background(LColors.Plum.copy(alpha = 0.9f))
+            .border(1.dp, if (done == total) LColors.Gold.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.chapter_n, chapter + 1, names[chapter % names.size]), style = titleStyle(16.sp, LColors.Gold).copy(textAlign = TextAlign.Start), modifier = Modifier.weight(1f))
+            if (done == total) { GameIcon(Icon.CHECK, Modifier.size(16.dp), LColors.Gold); Spacer(Modifier.width(4.dp)) }
+            Text("$done/$total", style = bodyStyle(13.sp, LColors.Cream))
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0x55000000), RoundedCornerShape(4.dp))) {
+            Box(Modifier.fillMaxWidth((done / total.toFloat()).coerceIn(0.02f, 1f)).height(8.dp).background(LColors.Gold, RoundedCornerShape(4.dp)))
+        }
     }
 }
 
+/** One group of 10 levels: a title row, then two rows of five tiles (the 10th is the Nova level). */
 @Composable
-private fun ConstellationRow(world: World, row: Int, current: Int, version: Int, col: Color, onTap: (Int) -> Unit) {
+private fun LevelGroup(world: World, row: Int, current: Int, version: Int, col: Color, onTap: (Int) -> Unit) {
     val prog = Store.progress.getValue(world)
-    val pulse = rememberInfiniteTransition(label = "n").animateFloat(0.85f, 1.15f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
-    val twinkle by rememberInfiniteTransition(label = "tw").animateFloat(0f, 6.28f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "t")
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-        .background(Color(0x33120728), RoundedCornerShape(26.dp))
-        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(26.dp))
-        .padding(vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(constellationName(row), style = bodyStyle(13.sp, LColors.Cream), modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.levels_range, row * 10 + 1, row * 10 + 10), style = bodyStyle(11.sp, LColors.TextDim))
+    val calm = Store.settings.reducedMotion
+    val first = row * 10 + 1
+    val rowDone = (first..first + 9).count { prog.isCompleted(it) }
+    val rowStars = (first..first + 9).sumOf { prog.starsOf(it) }
+    val complete = rowDone == 10
+    // groups that are still far ahead fade back so the levels in front of the player stand out
+    val ahead = !prog.isUnlocked(first) && first > current
+    Column(Modifier.fillMaxWidth().alpha(if (ahead) 0.55f else 1f).padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(constellationName(row), style = titleStyle(14.sp, if (complete) LColors.Gold else if (ahead) LColors.TextDim else LColors.Cream).copy(textAlign = TextAlign.Start), modifier = Modifier.weight(1f))
+            if (rowDone > 0) {
+                GameIcon(Icon.STAR, Modifier.size(12.dp), LColors.Gold); Spacer(Modifier.width(3.dp))
+                Text(stringResource(R.string.row_stars, rowStars, 30), style = bodyStyle(11.sp, LColors.Gold))
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(stringResource(R.string.levels_range, first, first + 9), style = bodyStyle(11.sp, LColors.TextDim))
         }
-        BoxWithConstraints(Modifier.fillMaxWidth().height(138.dp)) {
-            val wPx = constraints.maxWidth.toFloat()
-            val hPx = constraints.maxHeight.toFloat()
-            val pts = List(10) { i -> Offset(wPx * (0.075f + i * 0.0915f), hPx * (if (i % 2 == 0) 0.34f else 0.66f) + (if (i == 9) -hPx * 0.08f else 0f)) }
-            Canvas(Modifier.fillMaxSize()) {
-                for (i in 0 until 9) {
-                    val done = prog.isCompleted(row * 10 + i + 1)
-                    drawLine(if (done) LColors.Gold.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.15f), pts[i], pts[i + 1], (if (done) 3 else 2).dp.toPx())
-                }
-                for (k in 0 until 6) {
-                    val x = ((row * 37 + k * 53) % 100) / 100f * size.width; val y = ((row * 17 + k * 29) % 100) / 100f * size.height
-                    drawCircle(Color.White.copy(alpha = 0.2f + 0.2f * kotlin.math.sin(twinkle + k)), 1.5.dp.toPx(), Offset(x, y))
-                }
+        Spacer(Modifier.height(8.dp))
+        for (r in 0 until 2) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (c in 0 until 5) LevelTile(world, first + r * 5 + c, current, col, calm, Modifier.weight(1f), onTap)
             }
-            for (i in 0 until 10) {
-                val level = row * 10 + i + 1
-                val unlocked = prog.isUnlocked(level)
-                val done = prog.isCompleted(level)
-                val isCurrent = level == current
-                val nova = i == 9
-                val sizeDp = if (nova) 54.dp else 42.dp
-                val density = androidx.compose.ui.platform.LocalDensity.current
-                val ox = with(density) { pts[i].x.toDp() } - sizeDp / 2
-                val oy = with(density) { pts[i].y.toDp() } - sizeDp / 2
-                Box(Modifier.offset(ox, oy).size(sizeDp).then(if (isCurrent) Modifier.graphicsLayer { scaleX = pulse.value; scaleY = pulse.value } else Modifier).clickableNoRipple { onTap(level) }, contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val r = size.minDimension / 2
-                        if (done || isCurrent) drawCircle(Brush.radialGradient(listOf((if (nova) LColors.Gold else col).copy(alpha = 0.6f), Color.Transparent)), r * 1.5f)
-                        val fill = when { done -> if (nova) LColors.Gold else col; unlocked -> LColors.Plum; else -> Color(0xFF2A2340) }
-                        if (nova) {
-                            val p = androidx.compose.ui.graphics.Path(); starPath(p, size.width / 2, size.height / 2, r, r * 0.55f)
-                            drawPath(p, fill); drawPath(p, Color.White.copy(alpha = if (unlocked) 0.8f else 0.25f), style = Stroke(2.dp.toPx()))
-                        } else {
-                            drawCircle(fill, r * 0.9f)
-                            drawCircle(Color.White.copy(alpha = if (unlocked) 0.8f else 0.2f), r * 0.9f, style = Stroke(2.dp.toPx()))
-                            drawCircle(Color.White.copy(alpha = 0.25f), r * 0.3f, Offset(size.width * 0.38f, size.height * 0.36f))
-                        }
-                    }
-                    if (unlocked) Text("$level", style = titleStyle(if (level >= 1000) 11.sp else 13.sp, if (done && nova) LColors.Ink else Color.White))
-                    else GameIcon(Icon.LOCK, Modifier.size(16.dp), Color.White.copy(alpha = 0.45f))
-                }
-                if (done) StarRow(prog.starsOf(level), Modifier.offset(ox + sizeDp / 2 - 22.dp, oy + sizeDp - 2.dp), size = 14.dp)
-                if (isCurrent) Box(Modifier.offset(ox + sizeDp / 2 - 22.dp, oy - 40.dp)) { Lumo(size = 44.dp) }
-            }
+            Spacer(Modifier.height(8.dp))
         }
     }
     @Suppress("UNUSED_EXPRESSION") version
+}
+
+/**
+ * Square level tile. Done = world colour with its stars; current = gold with a play mark (gently pulsing);
+ * unlocked = plum; locked = dark with a padlock. Every 10th level is a Nova tile drawn as a big star.
+ */
+@Composable
+private fun LevelTile(world: World, level: Int, current: Int, col: Color, calm: Boolean, modifier: Modifier, onTap: (Int) -> Unit) {
+    val prog = Store.progress.getValue(world)
+    val unlocked = prog.isUnlocked(level)
+    val done = prog.isCompleted(level)
+    val nova = level % 10 == 0
+    val isCurrent = level == current && !done
+    val shape = RoundedCornerShape(14.dp)
+    val bg = when {
+        isCurrent -> LColors.Gold
+        done && nova -> LColors.Gold
+        done -> col
+        unlocked -> LColors.Purple
+        else -> Color(0xFF2A2350)
+    }
+    val light = bg.luminance() > 0.42f
+    val ink = if (light) LColors.Ink else Color.White
+    val scale = if (isCurrent && !calm) {
+        rememberInfiniteTransition(label = "cur").animateFloat(1f, 1.06f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "s").value
+    } else 1f
+    Box(modifier.aspectRatio(1f)) {
+        Box(
+            Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale }
+                .clip(shape).background(bg)
+                .border(if (isCurrent) 2.5.dp else 1.dp, when { isCurrent -> Color.White; unlocked || done -> Color.White.copy(alpha = 0.35f); else -> Color.White.copy(alpha = 0.10f) }, shape)
+                .clickableNoRipple { onTap(level) },
+            contentAlignment = Alignment.Center,
+        ) {
+            // soft gloss on the top half of lit tiles
+            if (unlocked || done) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.45f)
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent))))
+            when {
+                nova && !isCurrent -> {
+                    GameIcon(Icon.STAR, Modifier.fillMaxSize(0.62f), when { done -> Color.White; unlocked -> LColors.Gold; else -> Color.White.copy(alpha = 0.14f) })
+                    if (!unlocked) GameIcon(Icon.LOCK, Modifier.size(14.dp), Color.White.copy(alpha = 0.55f))
+                    else if (!done) Text("$level", style = titleStyle(11.sp, LColors.Ink))
+                }
+                !unlocked -> GameIcon(Icon.LOCK, Modifier.size(18.dp), Color.White.copy(alpha = 0.38f))
+                else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("$level", style = titleStyle(if (level >= 1000) 12.sp else if (level >= 100) 14.sp else 17.sp, ink))
+                    when {
+                        isCurrent -> GameIcon(Icon.PLAY, Modifier.size(12.dp), LColors.Ink)
+                        done -> Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                            val n = prog.starsOf(level)
+                            for (i in 0 until 3) GameIcon(Icon.STAR, Modifier.size(9.dp),
+                                if (i < n) (if (light) LColors.Ink else LColors.Gold) else ink.copy(alpha = 0.28f))
+                        }
+                    }
+                }
+            }
+        }
+        // Lumo peeks over the level you're on
+        if (isCurrent) Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-12).dp)) { Lumo(size = 26.dp) }
+    }
 }
 
 @Composable
@@ -204,7 +293,7 @@ private fun UnlockDialog(world: World, level: Int, current: Int, onClose: () -> 
                     CandyButton(stringResource(R.string.play_level_n, current), Modifier.width(240.dp), icon = Icon.PLAY) { onClose(); Nav.push(Route.Game(world, current)) }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple(onClose))
+                Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { Audio.play(Sfx.BACK); onClose() })
             }
         }
     }

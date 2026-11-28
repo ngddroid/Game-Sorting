@@ -148,7 +148,7 @@ fun FlaskProgress(v: Float) {
 fun OnboardingScreen() {
     val pager = rememberPagerState { 4 }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { Audio.playMusic(Track.MENU) }
+    LaunchedEffect(Unit) { Audio.playMusic(Track.MENU); com.ngstudio.sorting.data.Telemetry.tutorialBegin() }
     val titles = listOf(R.string.ob1_t, R.string.ob2_t, R.string.ob3_t, R.string.ob4_t)
     val bodies = listOf(R.string.ob1_b, R.string.ob2_b, R.string.ob3_b, R.string.ob4_b)
     NightSky {
@@ -172,7 +172,7 @@ fun OnboardingScreen() {
                 Modifier.padding(horizontal = 40.dp).fillMaxWidth(),
                 icon = if (last) Icon.PLAY else Icon.NEXT,
             ) {
-                if (last) { Store.settings.setOnboarded(); Nav.resetTo(Route.Home()) }
+                if (last) { Store.settings.setOnboarded(); com.ngstudio.sorting.data.Telemetry.tutorialComplete(); Nav.resetTo(Route.Home()) }
                 else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
             }
             Spacer(Modifier.height(26.dp))
@@ -257,6 +257,15 @@ object MiniArt {
         // bolt with nuts
         p.color = 0xFFC9D2DC.toInt(); c.drawRoundRect(w * 0.76f, h * 0.48f, w * 0.8f, h * 0.92f, 6f, 6f, p)
         for (k in 0 until 3) NutPainter.draw(c, w * 0.78f, h * (0.84f - k * 0.09f), w * 0.22f, 2, if (k == 2) t * 120f else 0f, 0, false, false)
+        // the rod shows above the top nut and inside its hole, so the nuts read as threaded on
+        val nw = w * 0.22f; val holeY = h * (0.84f - 2 * 0.09f)
+        val clip = android.graphics.Path().apply {
+            addRect(w * 0.7f, h * 0.4f, w * 0.86f, holeY, android.graphics.Path.Direction.CW)
+            addOval(w * 0.78f - nw * 0.19f, holeY - nw * 0.09f, w * 0.78f + nw * 0.19f, holeY + nw * 0.09f, android.graphics.Path.Direction.CW)
+        }
+        c.save(); c.clipPath(clip)
+        p.color = 0xFFC9D2DC.toInt(); c.drawRoundRect(w * 0.76f, h * 0.48f, w * 0.8f, h * 0.92f, 6f, 6f, p)
+        c.restore()
     }
 
     fun ropes(c: android.graphics.Canvas, w: Float, h: Float, t: Float) {
@@ -278,6 +287,13 @@ object MiniArt {
 fun SettingsScreen() {
     val s = Store.settings
     var confirmReset by remember { mutableIntStateOf(0) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var reminderDenied by remember { mutableStateOf(false) }
+    var askingForReminder by remember { mutableStateOf(false) }
+    val askNotify = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        if (askingForReminder) { s.setReminder(granted); com.ngstudio.sorting.data.Reminder.sync(ctx); com.ngstudio.sorting.data.Telemetry.reminder(granted, "settings") }
+        reminderDenied = !granted; askingForReminder = false
+    }
     NightSky {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             ScreenHeader(stringResource(R.string.settings)) { Nav.pop() }
@@ -293,7 +309,7 @@ fun SettingsScreen() {
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         RowIcon(Icon.VIBRATE)
                         Text(stringResource(R.string.haptics), style = bodyStyle(17.sp), modifier = Modifier.weight(1f))
-                        Segmented(listOf(stringResource(R.string.off), stringResource(R.string.light), stringResource(R.string.strong)), s.haptics) { s.setHaptics(it) }
+                        Segmented(listOf(stringResource(R.string.off), stringResource(R.string.light), stringResource(R.string.strong)), s.haptics) { s.setHaptics(it); com.ngstudio.sorting.audio.Haptics.click() /* preview the new strength */ }
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -302,6 +318,24 @@ fun SettingsScreen() {
                     ToggleRow(Icon.MOTION, stringResource(R.string.reduced_motion), s.reducedMotion) { s.setReducedMotion(it) }
                     ToggleRow(Icon.INFO, stringResource(R.string.show_crossings), s.showCrossings) { s.setShowCrossings(it) }
                     ToggleRow(Icon.HAND, stringResource(R.string.left_handed), s.leftHanded) { s.setLeftHanded(it) }
+                }
+                Spacer(Modifier.height(14.dp))
+                SettingsCard {
+                    ToggleRow(Icon.CALENDAR, stringResource(R.string.daily_reminder), s.reminder, stringResource(R.string.daily_reminder_sub)) { on ->
+                        reminderDenied = false
+                        if (on && com.ngstudio.sorting.data.Reminder.needsPermission(ctx) && android.os.Build.VERSION.SDK_INT >= 33) {
+                            askingForReminder = true
+                            askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        } else { s.setReminder(on); com.ngstudio.sorting.data.Reminder.sync(ctx); com.ngstudio.sorting.data.Telemetry.reminder(on, "settings") }
+                    }
+                    if (reminderDenied) Text(stringResource(R.string.reminder_denied), style = bodyStyle(12.sp, LColors.Coral), modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+                    ToggleRow(Icon.GIFT, stringResource(R.string.push_news), s.pushNews, stringResource(R.string.push_news_sub)) { on ->
+                        s.setPushNews(on); com.ngstudio.sorting.data.Push.syncTopics()
+                        if (on && com.ngstudio.sorting.data.Reminder.needsPermission(ctx) && android.os.Build.VERSION.SDK_INT >= 33) askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    ToggleRow(Icon.SHIELD, stringResource(R.string.share_data), s.shareData, stringResource(R.string.share_data_sub)) { on ->
+                        s.setShareData(on); com.ngstudio.sorting.data.Telemetry.applyConsent()
+                    }
                 }
                 Spacer(Modifier.height(14.dp))
                 SettingsCard {
@@ -325,7 +359,7 @@ fun SettingsScreen() {
                         if (confirmReset == 1) confirmReset = 2 else { Store.resetAll(); confirmReset = 0; Nav.resetTo(Route.Home()) }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { confirmReset = 0 })
+                    Text(stringResource(R.string.cancel), style = bodyStyle(16.sp, LColors.TextDim), modifier = Modifier.padding(6.dp).clickableNoRipple { Audio.play(Sfx.BACK); confirmReset = 0 })
                 }
             }
         }
@@ -391,7 +425,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
         options.forEachIndexed { i, o ->
             Box(
                 Modifier.background(if (i == selected) LColors.Gold else Color.Transparent, RoundedCornerShape(11.dp))
-                    .clickableNoRipple { onSelect(i) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    .clickableNoRipple { if (i != selected) { Audio.play(Sfx.TOGGLE); onSelect(i) } }.padding(horizontal = 10.dp, vertical = 6.dp),
             ) { Text(o, style = bodyStyle(13.sp, if (i == selected) LColors.Ink else Color.White)) }
         }
     }

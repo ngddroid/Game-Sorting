@@ -49,6 +49,8 @@ class WaterScene(game: SortGame, listener: SceneListener, variant: Int, chapter:
     private val wave = FloatArray(n)
     private val surfaceY = FloatArray(n)
     private val cork = FloatArray(n) { 1f }
+    /** Flask became complete by a move whose pour is still animating: no cork until the liquid has landed. */
+    private val corkPending = BooleanArray(n)
     private val wasComplete = BooleanArray(n)
 
     private val caustics = Backdrops.Caustics()
@@ -259,7 +261,7 @@ class WaterScene(game: SortGame, listener: SceneListener, variant: Int, chapter:
         rect.set(-tw * 0.58f, -tw * 0.06f, tw * 0.58f, tw * 0.1f)
         p.color = Col.alpha(Color.WHITE, 0.5f); c.drawRoundRect(rect, tw * 0.08f, tw * 0.08f, p)
         // cork when complete
-        if (complete) drawCork(c, cork[i])
+        if (complete && !corkPending[i]) drawCork(c, cork[i])
         if (locked) drawIce(c, g, i)
         c.restore()
     }
@@ -316,6 +318,7 @@ class WaterScene(game: SortGame, listener: SceneListener, variant: Int, chapter:
             adjust[s] = m.amount.toFloat(); adjColor[s] = m.color
             adjust[d] = -m.amount.toFloat(); adjColor[d] = m.color
             drawX[s] = sx; drawY[s] = sy; drawAng[s] = 0f
+            if (m.completed) corkPending[d] = true
         }
 
         override fun step(dt: Float) {
@@ -365,6 +368,7 @@ class WaterScene(game: SortGame, listener: SceneListener, variant: Int, chapter:
             Audio.play(Sfx.SPLASH, 0.6f)
             particles.emit(tgtX[d], surfaceY[d], 0f, 0f, 0.5f, tw * 0.45f, Col.alpha(Color.WHITE, 0.8f), Particles.RING)
             if (m.completed) {
+                corkPending[d] = false
                 cork[d] = 0f
                 glow[d] = 1f
                 Audio.play(Sfx.CORK)
@@ -395,6 +399,7 @@ class WaterScene(game: SortGame, listener: SceneListener, variant: Int, chapter:
 
         override fun finish() {
             if (!ended) { ended = true; adjust[s] = 0f; adjust[d] = 0f; if (m.completed) cork[d] = 1f }
+            corkPending[d] = false
             overridden[s] = false; drawAng[s] = 0f
             busy[s] = false; busy[d] = false
             done = true
@@ -406,7 +411,7 @@ class WaterScene(game: SortGame, listener: SceneListener, variant: Int, chapter:
     }
 
     override fun resetVisuals() {
-        for (i in 0 until n) { adjust[i] = 0f; overridden[i] = false; drawAng[i] = 0f; cork[i] = 1f }
+        for (i in 0 until n) { adjust[i] = 0f; overridden[i] = false; drawAng[i] = 0f; cork[i] = 1f; corkPending[i] = false }
     }
 
     override fun syncState() {

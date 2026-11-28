@@ -19,6 +19,9 @@ class LumoApp : Application() {
         Audio.init(this)
         val t3 = System.nanoTime()
         Haptics.init(this)
+        runCatching { com.ngstudio.sorting.data.Reminder.sync(this) }
+        com.ngstudio.sorting.data.Telemetry.init(this)
+        com.ngstudio.sorting.data.Push.init(this)
         com.ngstudio.sorting.engine.Sprites.init(assets)
         if (com.ngstudio.sorting.engine.GameView.PERF) android.util.Log.i("LumoPerf", "app store ${(t1 - t0) / 1000000}ms fonts ${(t2 - t1) / 1000000}ms audio ${(t3 - t2) / 1000000}ms")
         // Warm the font cache off the main thread so the first frame doesn't block on font loading.

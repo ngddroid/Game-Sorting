@@ -6,7 +6,7 @@ Covers:
   1. Structure  – unit tests, debug + release builds, APK manifest/permissions/size, assets, all 35,000 levels (validator).
   2. UI         – fresh install: splash, onboarding (4 pages, no skip), Home + 4 tabs, Settings, Terms, Privacy,
                   level map, locked-level "watch ad" unlock (debug) and the release lock rule.
-  3. Levels     – on-device autoplay (the app's own solver plays): levels 1-10 + Nova + late levels in all 7 worlds.
+  3. Levels     – on-device autoplay (the app's own solver plays): levels 1-10 + Nova + late levels in all 7 worlds (2 are hidden from the home screen but still playable).
   4. Stability  – frame-time stats per world, cold start, 20k-event monkey stress run, crash / ANR scan.
 
 Usage:  python3 tools/qa/qa.py [--quick] [--skip-build] [--skip-validate] [--worlds water,bird]
@@ -30,6 +30,8 @@ DEBUG_APK = os.path.join(ROOT, "app/build/outputs/apk/debug/app-debug.apk")
 RELEASE_APK = os.path.join(ROOT, "app/build/outputs/apk/release/app-release.apk")
 WORLDS = ["water", "bird", "nut", "rope", "loop", "goods", "reef"]
 WORLD_NAMES = ["Aqua Lab", "Nest Grove", "Bolt Forge", "Knot Harbor", "Candy Loop", "Lantern Market", "Bubble Reef"]
+HIDDEN_WORLD_NAMES = ["Candy Loop", "Bubble Reef"]   # hidden from the home screen (see data/Content.kt hiddenWorlds)
+HOME_WORLD_NAMES = [n for n in WORLD_NAMES if n not in HIDDEN_WORLD_NAMES]
 
 results = []   # (section, check, ok, detail)
 
@@ -180,7 +182,12 @@ def structure(args):
             tsdk = int(re.search(r"targetSdkVersion:'(\d+)'", badge).group(1)) if "targetSdkVersion" in badge else 0
             record(S, "targetSdk >= 36 (Play requirement)", tsdk >= 36, f"targetSdk={tsdk}")
             perms = re.findall(r"uses-permission: name='([^']+)'", badge)
-            record(S, "only VIBRATE permission (no INTERNET, no data access)", set(perms) <= {"android.permission.VIBRATE", PKG + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}, ", ".join(perms))
+            allowed = {"android.permission.VIBRATE", "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+                       "android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.WAKE_LOCK",
+                       "com.google.android.c2dm.permission.RECEIVE", "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+                       PKG + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+            # Firebase (analytics, crash reports, push), notifications and Play updates; no location / contacts / storage / ads id
+            record(S, "only expected permissions (no location, contacts, storage or ad id)", set(perms) <= allowed, ", ".join(sorted(set(perms) - allowed)) or ", ".join(perms))
             record(S, "app label is Lumo Sort", "label='Lumo Sort'" in badge)
             _, xmltree = run([aapt, "dump", "xmltree", RELEASE_APK, "--file", "AndroidManifest.xml"])
             record(S, "manifest declares appCategory=game", "appCategory" in xmltree)
@@ -240,7 +247,8 @@ def ui(args):
         adb("shell", "input", "swipe", "360", "1200", "360", "500", "400"); time.sleep(0.8)
         seen |= set(t for t in texts() if t in WORLD_NAMES)
     shot("ui_04_home_scrolled")
-    record(S, "home lists all 7 worlds", seen == set(WORLD_NAMES), ", ".join(sorted(set(WORLD_NAMES) - seen)))
+    record(S, f"home lists the {len(HOME_WORLD_NAMES)} visible worlds, hides the rest", seen == set(HOME_WORLD_NAMES),
+           "missing: " + ", ".join(sorted(set(HOME_WORLD_NAMES) - seen)) + " | shown but hidden: " + ", ".join(sorted(seen - set(HOME_WORLD_NAMES))))
     for tab, must in [("Daily", "Daily Challenges"), ("Style", "Style Studio"), ("Trophies", "Achievements")]:
         tap_text(tab); time.sleep(1.4)
         tx = texts()

@@ -36,10 +36,13 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
     private var s = 14f
     private val inFlight = BooleanArray(game.pieceCount)
     private val capT = FloatArray(n) { 1f }
+    /** Bolt completed by a move whose nuts are still flying: no cap until they have landed. */
+    private val capPending = BooleanArray(n)
     private val p = fillPaint()
     private val rod = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = strokePaint(Color.WHITE, 2f)
     private val path = Path()
+    private val holeClip = Path()
     private val rect = RectF()
     private var rodShader: Shader? = null
     private val rowOf = IntArray(n)
@@ -105,19 +108,24 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
             // nuts
             val hgt = game.height(i)
             val pick = if (i == selected) game.pickCount(i) else 0
-            for (k in 0 until hgt) {
+            // nuts resting on the rod
+            var topOnRod = -1
+            for (k in 0 until hgt - pick) {
                 val id = game.idAt(i, k)
                 if (inFlight[id]) continue
-                val hidden = game.isHidden(id)
-                if (pick > 0 && k >= hgt - pick) {
-                    val j = k - (hgt - pick)
-                    NutPainter.draw(c, x, hoverY(i, j, pick) + sin(time * 4f) * 2 * dp, nw, game.colorOf[id], time * 90f, finish, hidden, sym, onRod = false)
-                } else {
-                    val bmp = NutPainter.bitmap(game.colorOf[id], nw.toInt(), finish, hidden, sym)
-                    c.drawBitmap(bmp, x - bmp.width / 2f, nutY(i, k) - bmp.height * 0.3f, null)
-                }
+                val bmp = NutPainter.bitmap(game.colorOf[id], nw.toInt(), finish, game.isHidden(id), sym)
+                c.drawBitmap(bmp, x - bmp.width / 2f, nutY(i, k) - bmp.height * 0.3f, null)
+                topOnRod = k
             }
-            if (game.isComplete(i)) drawCap(c, i, x)
+            if (topOnRod >= 0) drawRodThroughHole(c, i, x, base, nutY(i, topOnRod))
+            // picked-up nuts hover above the tip, in front of the rod
+            for (k in hgt - pick until hgt) {
+                val id = game.idAt(i, k)
+                if (inFlight[id]) continue
+                val j = k - (hgt - pick)
+                NutPainter.draw(c, x, hoverY(i, j, pick) + sin(time * 4f) * 2 * dp, nw, game.colorOf[id], time * 90f, finish, game.isHidden(id), sym, onRod = false)
+            }
+            if (game.isComplete(i) && !capPending[i]) drawCap(c, i, x)
             if (game.isLocked(i) && Locks.type(game.pos.lockSpec[i]) == Locks.COLOR) drawPadlock(c, i, x, base)
         }
     }
@@ -138,14 +146,7 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
             val bw = nw * 1.34f
             val bh = bw * S.aspect("nut/bolt_base")
             S.drawRect(c, "nut/bolt_base", x - bw / 2, base - bh * 0.62f, x + bw / 2, base + bh * 0.38f)
-            val rt = rodTop(i)
-            val tw = nw * 0.3f
-            val th = tw * S.aspect("nut/rod_tile")
-            var y = base - bh * 0.45f
-            c.save(); c.clipRect(x - tw, rt, x + tw, base)
-            while (y > rt - th) { S.drawRect(c, "nut/rod_tile", x - tw / 2, y - th, x + tw / 2, y); y -= th * 0.98f }
-            c.restore()
-            S.drawCentered(c, "nut/rod_tip", x, rt + tw * 0.05f, tw * 1.05f)
+            drawRod(c, i, x, base)
             return
         }
         val dr = nw * 0.58f; val dh = nw * 0.11f; val sq = 0.34f
@@ -169,7 +170,25 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
         c.drawOval(rect, p); p.shader = null
         line.color = Col.alpha(Color.WHITE, 0.7f); line.strokeWidth = 1.2f * dp
         c.drawArc(rect, 180f, 180f, false, line)
-        // rod
+        drawRod(c, i, x, base)
+    }
+
+    /** The threaded rod and its domed tip (sprite version when the 3D art is present). */
+    private fun drawRod(c: Canvas, i: Int, x: Float, base: Float) {
+        val S = com.ngstudio.sorting.engine.Sprites
+        if (S.get("nut/bolt_base") != null && S.get("nut/rod_tile") != null) {
+            val bh = nw * 1.34f * S.aspect("nut/bolt_base")
+            val rt = rodTop(i)
+            val tw = nw * 0.3f
+            val th = tw * S.aspect("nut/rod_tile")
+            var y = base - bh * 0.45f
+            c.save(); c.clipRect(x - tw, rt, x + tw, base)
+            while (y > rt - th) { S.drawRect(c, "nut/rod_tile", x - tw / 2, y - th, x + tw / 2, y); y -= th * 0.98f }
+            c.restore()
+            S.drawCentered(c, "nut/rod_tip", x, rt + tw * 0.05f, tw * 1.05f)
+            return
+        }
+        val dh = nw * 0.11f
         val rt = rodTop(i)
         val rw = nw * 0.13f
         val rodBottom = base - dh
@@ -189,6 +208,22 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
         rect.set(-rw * 1.05f, rt - rw * 0.55f, rw * 1.05f, rt + rw * 0.45f)
         p.color = Color.WHITE; p.shader = RadialGradient(-rw * 0.4f, rt - rw * 0.2f, rw * 1.4f, 0xFFFFFFFF.toInt(), 0xFF7C8796.toInt(), Shader.TileMode.CLAMP)
         c.drawOval(rect, p); p.shader = null
+        c.restore()
+    }
+
+    /**
+     * The nut art has an open hole, so a nut drawn over the rod hides it and looks like it is floating in front.
+     * Redraw the rod where it really shows: above the nut's top face and inside the hole, so the nut reads as threaded on.
+     * [holeY] is the centre of the nut's top face (= its hole).
+     */
+    private fun drawRodThroughHole(c: Canvas, i: Int, x: Float, base: Float, holeY: Float) {
+        if (holeY <= rodTop(i)) return
+        val hw = nw * 0.19f; val hh = nw * 0.09f   // inner hole of the nut sprite, a little inside its rim
+        holeClip.rewind()
+        holeClip.addRect(x - nw * 0.4f, rodTop(i) - nw * 0.6f, x + nw * 0.4f, holeY, Path.Direction.CW)
+        rect.set(x - hw, holeY - hh, x + hw, holeY + hh); holeClip.addOval(rect, Path.Direction.CW)
+        c.save(); c.clipPath(holeClip)
+        drawRod(c, i, x, base)
         c.restore()
     }
 
@@ -239,6 +274,7 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
                 startY[k] = if (fromHover) hoverY(m.from, j, count) else nutY(m.from, h0 - 1 - k)
                 endY[k] = nutY(m.to, startH + k)
             }
+            if (m.completed) capPending[m.to] = true
             Audio.play(Sfx.NUT_LIFT, 0.8f)
         }
 
@@ -257,6 +293,7 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
             Haptics.tick()
             particles.burst(ex, endY[count - 1] + nw * 0.3f, 6, 120 * dp, 2.5f * dp, intArrayOf(0xFFFFE066.toInt(), Color.WHITE), Particles.SPARK, 0.35f)
             if (m.completed) {
+                capPending[m.to] = false
                 capT[m.to] = 0f; glow[m.to] = 1f
                 Audio.play(Sfx.BOLT_DONE, 0.8f); Haptics.click()
                 particles.burst(ex, rodTop(m.to), 20, 230 * dp, 5 * dp, intArrayOf(Palette.light(m.color), 0xFFFFE066.toInt(), Color.WHITE), Particles.STAR, 0.9f)
@@ -282,11 +319,14 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
                     else -> { val e = Ease.inCubic(((t - t1 - t2) / t3).coerceIn(0f, 1f)); x = ex; y = lerp(hy(m.to, k), endY[k], e) }
                 }
                 NutPainter.draw(c, x, y, nw, game.colorOf[id], phase + k * 7f, finish, game.isHidden(id), colorBlind, onRod = t > t1 + t2 + t3 * 0.5f)
+                // once it is lowered over the tip, keep the rod visible through the hole of the top nut of the falling group
+                if (k == count - 1 && t > t1 + t2 && y > rodTop(m.to)) drawRodThroughHole(c, m.to, ex, curY[m.to], y)
             }
         }
 
         override fun finish() {
             for (k in 0 until count) inFlight[m.ids[k]] = false
+            capPending[m.to] = false
             done = true
         }
     }
@@ -300,7 +340,7 @@ class NutScene(game: SortGame, listener: SceneListener, variant: Int, chapter: I
 
     override fun resetVisuals() {
         java.util.Arrays.fill(inFlight, false)
-        for (i in 0 until n) capT[i] = 1f
+        for (i in 0 until n) { capT[i] = 1f; capPending[i] = false }
     }
 
     override fun ambient(dt: Float) {

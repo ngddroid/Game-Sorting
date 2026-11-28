@@ -30,6 +30,7 @@ object MiniScenes {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val s = strokePaint(Color.WHITE, 2f)
     private val path = Path()
+    private val holeClip = Path()
     private val rect = RectF()
 
     private fun seg(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
@@ -293,6 +294,17 @@ object MiniScenes {
         c.drawOval(rect, p); p.shader = null
     }
 
+    /** Redraws the rod above a nut's top face and inside its hole, so the nut reads as threaded onto it (see NutScene). */
+    private fun rodThroughHole(c: Canvas, x: Float, base: Float, nw: Float, rodTop: Float, holeY: Float, dp: Float) {
+        if (holeY <= rodTop) return
+        holeClip.rewind()
+        holeClip.addRect(x - nw * 0.4f, rodTop - nw * 0.6f, x + nw * 0.4f, holeY, Path.Direction.CW)
+        rect.set(x - nw * 0.19f, holeY - nw * 0.09f, x + nw * 0.19f, holeY + nw * 0.09f); holeClip.addOval(rect, Path.Direction.CW)
+        c.save(); c.clipPath(holeClip)
+        bolt(c, x, base, nw, rodTop, dp)
+        c.restore()
+    }
+
     fun nuts(c: Canvas, w: Float, h: Float, time: Float, dp: Float) {
         val cycle = 5.6f
         val t = time % cycle
@@ -325,6 +337,8 @@ object MiniScenes {
         // A: yellow, blue (+ moving green). B: 3 green (+ moving green)
         for ((i, col) in intArrayOf(yellow, blue).withIndex()) NutPainter.draw(c, xa, nutY(i), nw, col, 0f, 0, false, false)
         for (i in 0 until 3) NutPainter.draw(c, xb, nutY(i), nw, green, 0f, 0, false, false)
+        rodThroughHole(c, xa, base, nw, rodTop, nutY(1), dp)
+        rodThroughHole(c, xb, base, nw, rodTop, nutY(2), dp)
         // moving nut: lift -> arc -> screw down
         val hover = rodTop - nw * 0.5f
         val (mx, my) = when {
@@ -334,6 +348,8 @@ object MiniScenes {
         }
         val spin = if (k in 0.01f..0.99f) time * 600f else 0f
         NutPainter.draw(c, mx, my, nw, green, spin, 0, false, false, onRod = k < 0.12f || k > 0.85f)
+        // while the moving nut is on a rod (before lift-off / after it is lowered over the tip) the rod shows through it too
+        if (my > rodTop) rodThroughHole(c, mx, base, nw, rodTop, my, dp)
         // golden cap
         val capK = if (fwd) seg(t, 1.95f, 2.4f) else 1f - seg(t, 3.5f, 3.8f)
         if (capK > 0f) {

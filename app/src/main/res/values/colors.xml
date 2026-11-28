@@ -3,4 +3,5 @@
     <color name="night">#FF1B0B3B</color>
     <color name="night_deep">#FF12072A</color>
     <color name="gold">#FFFFC23D</color>
+    <color name="notification_gold">#FFFFC93C</color>
 </resources>

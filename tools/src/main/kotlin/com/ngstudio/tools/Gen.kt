@@ -264,8 +264,8 @@ object RopeGen {
         if (board.isSolved()) return null
         val ropes = (0 until m).map { r -> IntArray(ropeSizes[r]) { board.pegHole[start[r] + it] } }
         val lvl = RopeLevel(cols, rows, ropes, board.fixed.copyOf(), board.maxLen.copyOf(), rockSet.sortedArray(), moves, 0f)
+        // with the stacking rule the scramble played backwards is not always legal; callers fall back to the solver
         val reverse = undoLog.reversed().toIntArray()
-        if (!RopeSolver.replay(lvl, reverse)) return null
         return lvl to reverse
     }
 
@@ -277,7 +277,12 @@ object RopeGen {
         val board = RopeBoard.from(lvl)
         val best = RopeSolver.best(board, 2500)
         val bm = best.moves
-        val sol: IntArray = if (bm != null && bm.size <= reverse.size) bm else reverse
+        val revOk = RopeSolver.replay(lvl, reverse)
+        val sol: IntArray = when {
+            bm != null && (!revOk || bm.size <= reverse.size) -> bm
+            revOk -> reverse
+            else -> return null
+        }
         val par = sol.size
         if (par < 1) return null
         val stuck = RopePlayer.stuckRate(lvl, playouts, rng, par * 2 + 4)
@@ -290,7 +295,8 @@ object RopeGen {
     fun finalSolution(l: RopeLevel, known: IntArray): IntArray {
         val r = RopeSolver.best(RopeBoard.from(l), 12_000)
         val rm = r.moves
-        val s: IntArray = if (rm != null && rm.size < known.size) rm else known
+        val knownOk = RopeSolver.replay(l, known)
+        val s: IntArray = if (rm != null && (!knownOk || rm.size < known.size)) rm else known
         check(RopeSolver.replay(l, s)) { "rope solution must replay" }
         return s
     }

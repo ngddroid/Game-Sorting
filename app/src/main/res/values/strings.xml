@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lumo Sort</string>
-    <string name="tagline">7 worlds · 35,000 calm puzzles</string>
+    <string name="tagline">5 worlds · 25,000 calm puzzles</string>
     <string name="loading">Lighting the stars…</string>
 
     <string name="world_water">Aqua Lab</string>
@@ -39,8 +39,8 @@
     <string name="ob2_b">Tap a flask, then tap another to pour. Fill every flask with a single color.</string>
     <string name="ob3_t">Flocks &amp; Bolts</string>
     <string name="ob3_b">Reunite bird flocks so they can fly home, and spin colorful nuts onto matching bolts.</string>
-    <string name="ob4_t">Seven Worlds</string>
-    <string name="ob4_b">Untangle ropes, roll candy round the belt, stock the lantern market and feed the reef. No timers, no stress — ever.</string>
+    <string name="ob4_t">Five Worlds</string>
+    <string name="ob4_b">Untangle ropes and stock the lantern market. No timers, no stress — ever.</string>
     <string name="next">Next</string>
     <string name="lets_play">Let\'s Play!</string>
 
@@ -58,6 +58,17 @@
     <string name="daily_progress">%1$d of %2$d done today · streak %3$d</string>
     <string name="streak_n">%d days</string>
     <string name="daily_reward">+30 bonus coins</string>
+    <string name="streak_bonus_in">Play %1$d more days in a row for a +%2$d coin streak bonus</string>
+    <string name="streak_bonus_today">Finish a daily today to earn the +%d coin streak bonus!</string>
+    <string name="streak_bonus_earned">7-day streak bonus earned (+%d coins). A new week starts tomorrow!</string>
+    <string name="streak_bonus_won">%1$d-day streak! +%2$d coins</string>
+    <string name="daily_reminder">Daily reminder</string>
+    <string name="daily_reminder_sub">A gentle nudge at 7 pm if you haven\'t played today</string>
+    <string name="reminder_denied">Notifications are off for Lumo Sort. You can allow them in your phone\'s settings.</string>
+    <string name="reminder_channel">Daily reminder</string>
+    <string name="reminder_title">Lumo misses you ✨</string>
+    <string name="reminder_body">Today\'s daily challenges are waiting — a few calm minutes, a few bonus coins.</string>
+    <string name="reminder_body_streak">Keep your %d-day streak glowing — today\'s dailies are ready!</string>
     <string name="done">Done</string>
     <string name="play">Play</string>
     <string name="calendar">This month</string>
@@ -77,11 +88,35 @@
     <string name="st_novas">Novas</string>
     <string name="st_daily">Dailies</string>
     <string name="st_time">Play time</string>
+    <string name="unlocked_of">%1$d of %2$d unlocked</string>
+    <string name="stats_empty_t">Your star log is empty</string>
+    <string name="stats_empty_b">Finish a level and your stars, perfect clears and play time will light up here.</string>
+    <string name="play_first_level">Play first level</string>
+    <string name="exit_title">Leaving so soon?</string>
+    <string name="push_channel">Game news</string>
+    <string name="push_news">Game news</string>
+    <string name="push_news_sub">New worlds, events and gifts from the Lumo team</string>
+    <string name="share_data">Share usage &amp; crash data</string>
+    <string name="share_data_sub">Anonymous statistics and crash reports help us fix bugs and balance levels</string>
+    <string name="reminder_prompt_t">Want a daily nudge?</string>
+    <string name="reminder_prompt_b">Lumo can remind you once a day at 7 pm when today\'s daily challenges are waiting. No spam, ever.</string>
+    <string name="reminder_prompt_yes">Yes, remind me</string>
+    <string name="reminder_prompt_no">No thanks</string>
+    <string name="update_ready">A new version of Lumo Sort is ready!</string>
+    <string name="update_restart">Restart</string>
+    <string name="exit_streak_risk">Your %d-day streak ends tonight unless you finish a daily challenge!</string>
+    <string name="exit_daily_left">%d daily challenges are still waiting, with bonus coins for each.</string>
+    <string name="exit_streak_safe">Your %d-day streak is safe. Lumo will keep the stars glowing until tomorrow.</string>
+    <string name="exit_default">Lumo will keep the stars glowing until you come back.</string>
+    <string name="exit_stay">Keep playing</string>
+    <string name="exit_leave">Exit game</string>
 
     <!-- map -->
     <string name="star_path">Star Path</string>
     <string name="chapter_n">Chapter %1$d · %2$s</string>
     <string name="levels_range">%1$d–%2$d</string>
+    <string name="row_stars">%1$d/%2$d</string>
+    <string name="back_to_level">Back to Level %d</string>
     <string name="level_locked">Level %d is locked</string>
     <string name="unlock_with_ad">Watch a short ad to unlock this level right now.</string>
     <string name="watch_ad">Watch Ad</string>
@@ -114,6 +149,9 @@
     <string name="buy_slot">1 extra slot</string>
     <string name="buy_snip">1 rope snip</string>
     <string name="buy_for">Buy · %d</string>
+    <string name="you_have_n">You have %d</string>
+    <string name="need_more_coins">You need %d more coins</string>
+    <string name="earn_coins_hint">Earn coins by finishing levels, daily challenges and trophies.</string>
     <string name="watch_ad_free">Watch ad · free</string>
     <string name="not_enough_coins">Not enough coins yet — play a level to earn more!</string>
     <string name="cancel">Cancel</string>
@@ -126,14 +164,14 @@
     <string name="map">Map</string>
     <string name="home">Home</string>
 
-    <string name="tut_water_1">Tap the small flask, then tap the matching one to pour!</string>
+    <string name="tut_water_1">Follow the arrow: tap the first flask, then the one it points to!</string>
     <string name="tut_water_2">Pour the top color onto the same color or into an empty flask.</string>
     <string name="tut_bird_1">Tap the lonely bird, then tap its friends\' branch.</string>
     <string name="tut_bird_2">Gather 4 of a kind and the flock flies home!</string>
     <string name="tut_nut_1">Tap a bolt to lift its top nuts, then tap the matching bolt.</string>
     <string name="tut_nut_2">Nuts only stack on the same color or on an empty bolt.</string>
-    <string name="tut_rope_1">Drag a glowing pin into an empty hole so the ropes stop crossing.</string>
-    <string name="tut_rope_2">Free ropes glow. Make every rope glow to win!</string>
+    <string name="tut_rope_1">Drag a pin of the rope on top into an empty hole so the ropes stop crossing.</string>
+    <string name="tut_rope_2">Faded ropes are underneath and can\'t move. Move the rope on top first. Make every rope glow to win!</string>
 
     <string name="m_mystery_t">Mystery pieces</string>
     <string name="m_mystery_b">Pieces marked "?" hide their color until they reach the top.</string>

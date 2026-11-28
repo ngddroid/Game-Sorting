@@ -161,7 +161,7 @@ class GoodsScene(val game: GoodsGame, listener: SceneListener, variant: Int, cha
                         else if (downShelf >= 0) { selShelf = downShelf; selSlot = downSlot; Audio.play(Sfx.GOODS_PICK); Haptics.tick() }
                         else selShelf = -1
                     } else if (downShelf >= 0) { selShelf = downShelf; selSlot = downSlot; Audio.play(Sfx.GOODS_PICK); Haptics.tick() }
-                    else if (sh >= 0 && game.pos.isLocked(sh)) { shake[sh] = 0.35f; Audio.play(Sfx.INVALID); listener.onInvalid() }
+                    else if (sh >= 0 && game.pos.isLocked(sh)) { shake[sh] = 0.35f; Audio.play(Sfx.INVALID); Haptics.bump(); listener.onInvalid() }
                 }
                 downShelf = -1
             }

@@ -8,6 +8,12 @@ import com.ngstudio.core.sort.SortCodec
 import com.ngstudio.core.sort.SortLevel
 import java.time.LocalDate
 
+/** Worlds hidden from the home screen (their code and levels stay in the app). Remove a world here to show it again. */
+val hiddenWorlds: Set<World> = setOf(World.LOOP, World.REEF)
+
+/** Worlds shown on the home screen, in display order. */
+val shownWorlds: List<World> = World.entries.filter { it !in hiddenWorlds }
+
 /** Loads the generated level files from assets. */
 object Levels {
     private val main = HashMap<World, List<String>>()
@@ -59,7 +65,7 @@ object Achievements {
         val list = ArrayList<Achievement>()
         val names = mapOf(World.WATER to "Aqua Lab", World.BIRD to "Nest Grove", World.NUT to "Bolt Forge", World.ROPE to "Knot Harbor",
             World.LOOP to "Candy Loop", World.GOODS to "Lantern Market", World.REEF to "Bubble Reef")
-        for (w in World.entries) {
+        for (w in shownWorlds) {
             for ((t, r) in listOf(10 to 50, 50 to 100, 100 to 200, 250 to 300, 500 to 500, 1000 to 800)) {
                 list.add(Achievement("${w.id}.$t", "${names[w]} ×$t", "Finish $t levels in ${names[w]}", t, r) { Store.progress.getValue(w).completedCount })
             }
@@ -73,8 +79,8 @@ object Achievements {
         list.add(Achievement("noundo.50", "No Going Back", "Win 50 levels without undo", 50, 250) { Store.stats.noUndo })
         list.add(Achievement("daily.7", "Daily Habit", "Finish 7 daily challenges", 7, 150) { Store.stats.dailies })
         list.add(Achievement("daily.30", "Devoted", "Finish 30 daily challenges", 30, 400) { Store.stats.dailies })
-        list.add(Achievement("all4", "World Traveller", "Finish level 10 in every world", World.entries.size, 300) {
-            World.entries.count { Store.progress.getValue(it).isCompleted(10) }
+        list.add(Achievement("all4", "World Traveller", "Finish level 10 in every world", shownWorlds.size, 300) {
+            shownWorlds.count { Store.progress.getValue(it).isCompleted(10) }
         })
         list.add(Achievement("moves.10000", "Busy Hands", "Make 10,000 moves", 10000, 300) { Store.stats.moves })
         list.add(Achievement("time.3600", "Hour of Calm", "Play for one hour", 3600, 200) { Store.stats.playSeconds })

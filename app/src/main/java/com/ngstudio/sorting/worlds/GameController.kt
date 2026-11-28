@@ -51,6 +51,8 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
     var showWin by mutableStateOf(false); private set
     var stars by mutableIntStateOf(0); private set
     var coinsEarned by mutableIntStateOf(0); private set
+    /** Day count of the streak milestone reached with this win (7, 14, …), or 0. */
+    var streakBonusDays by mutableIntStateOf(0); private set
     var firstClear by mutableStateOf(false); private set
     var hintBusy by mutableStateOf(false); private set
     var deadEnd by mutableStateOf(false); private set
@@ -109,6 +111,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         }
         applySettings()
         if (!daily && progress.savedLevel() == level) restoreSave()
+        com.ngstudio.sorting.data.Telemetry.levelStart(world, level, daily)
     }
 
     fun applySettings() {
@@ -219,7 +222,15 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         Haptics.heavy()
         var coins = 10 + 5 * (stars - 1) + if (nova) 50 else 0
         if (daily) {
-            if (!Store.daily.isDone(world)) { coins += 30; Store.daily.markDone(world); Store.stats.recordDaily() }
+            if (!Store.daily.isDone(world)) {
+                val firstToday = !Store.daily.anyDone(Store.daily.today())
+                coins += 30; Store.daily.markDone(world); Store.stats.recordDaily()
+                // every 7th day in a row earns a streak bonus (once, on that day's first daily)
+                val streak = Store.daily.streak()
+                if (firstToday && streak > 0 && streak % com.ngstudio.sorting.data.Daily.STREAK_LENGTH == 0) {
+                    coins += com.ngstudio.sorting.data.Daily.STREAK_BONUS; streakBonusDays = streak
+                }
+            }
         } else {
             firstClear = progress.complete(level, stars)
             if (!firstClear) coins = 3 * stars
@@ -227,6 +238,8 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         }
         coinsEarned = coins
         Store.economy.addCoins(coins)
+        com.ngstudio.sorting.data.Telemetry.levelEnd(world, level, daily, stars, moves, par, usedUndo, usedHint, firstClear)
+        com.ngstudio.sorting.data.Telemetry.earnCoins(coins, if (daily) "daily" else "level")
         Store.stats.recordWin(stars, nova, moves, usedUndo)
         qa("WIN stars=$stars")
     }
@@ -237,26 +250,32 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         val token = ++checkToken
         val snapshot = g.pos.copy()
         // immediate: no legal move at all
-        if (snapshot.legalMoveCount() == 0) { deadEnd = true; Audio.play(Sfx.ERROR, 0.6f); return }
+        if (snapshot.legalMoveCount() == 0) { markDeadEnd(); Audio.play(Sfx.ERROR, 0.6f); return }
         worker.execute {
             val r = SortSolver.dfs(snapshot, 12_000)
             val dead = !r.solved && r.exhausted
-            main.post { if (token == checkToken && dead && !won) { deadEnd = true; Audio.play(Sfx.ERROR, 0.6f) } }
+            main.post { if (token == checkToken && dead && !won) { markDeadEnd(); Audio.play(Sfx.ERROR, 0.6f) } }
         }
     }
 
     private fun schedulePuzzleDeadEnd(pz: NewPuzzle) {
         val token = ++checkToken
-        if (!pz.hasLegalMove()) { deadEnd = true; Audio.play(Sfx.ERROR, 0.6f); return }
+        if (!pz.hasLegalMove()) { markDeadEnd(); Audio.play(Sfx.ERROR, 0.6f); return }
         val job = pz.solver(15_000)
         worker.execute {
             if (token != checkToken) return@execute  // the player has moved on; skip the stale check
             val (_, dead) = job()
-            main.post { if (token == checkToken && dead && !won) { deadEnd = true; qa("DEADEND"); Audio.play(Sfx.ERROR, 0.6f) } }
+            main.post { if (token == checkToken && dead && !won) { markDeadEnd(); qa("DEADEND"); Audio.play(Sfx.ERROR, 0.6f) } }
         }
     }
 
     /** Rewinds to the most recent position that can still be won. */
+    private var deadEndLogged = false
+    private fun markDeadEnd() {
+        deadEnd = true
+        if (!deadEndLogged) { deadEndLogged = true; com.ngstudio.sorting.data.Telemetry.deadEnd(world, level, moves) }
+    }
+
     fun rewindToSafety() {
         puzzle?.let { pz ->
             val checks = pz.historyChecks(15_000)
@@ -305,6 +324,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         if (!can) { Audio.play(Sfx.ERROR, 0.5f); return true }
         if (freeUndos > 0) freeUndos-- else if (Store.economy.undos > 0) Store.economy.addUndos(-1) else return false
         usedUndo = true
+        com.ngstudio.sorting.data.Telemetry.booster(world, level, "undo")
         (scene as? SortScene)?.let { it.finishAll(); sortGame!!.undo(); it.syncState() }
         (scene as? RopeScene)?.let { ropeGame!!.undo(); it.syncState() }
         puzzle?.let { it.undo(); it.scene.syncState() }
@@ -334,6 +354,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         if (won || hintBusy) return true
         if (!hintFree && Store.economy.hints <= 0) return false
         hintBusy = true
+        com.ngstudio.sorting.data.Telemetry.booster(world, level, if (hintFree) "hint_free" else "hint")
         if (puzzle != null) {
             val job = puzzle.solver(30_000)
             worker.execute {
@@ -345,7 +366,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
                         usedHint = true; Store.stats.recordHint()
                         puzzle.scene.showHint(move)
                         Audio.play(Sfx.HINT)
-                    } else if (dead) { deadEnd = true; Audio.play(Sfx.ERROR, 0.6f) }
+                    } else if (dead) { markDeadEnd(); Audio.play(Sfx.ERROR, 0.6f) }
                     else {
                         // search ran out of budget: still help with the most sensible move (never a false "dead end")
                         val fb = puzzle.fallbackMove()
@@ -354,7 +375,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
                             usedHint = true; Store.stats.recordHint()
                             puzzle.scene.showHint(fb)
                             Audio.play(Sfx.HINT)
-                        } else { deadEnd = true; Audio.play(Sfx.ERROR, 0.6f) }
+                        } else { markDeadEnd(); Audio.play(Sfx.ERROR, 0.6f) }
                     }
                 }
             }
@@ -372,7 +393,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
                         usedHint = true; Store.stats.recordHint()
                         (scene as SortScene).showHint(SortPos.from(move), SortPos.to(move))
                         Audio.play(Sfx.HINT)
-                    } else { deadEnd = true; Audio.play(Sfx.ERROR, 0.6f) }
+                    } else { markDeadEnd(); Audio.play(Sfx.ERROR, 0.6f) }
                 }
             }
         } else {
@@ -400,7 +421,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         if (puzzle != null) {
             if (Store.economy.slots <= 0) return false
             if (!puzzle.useBooster()) { Audio.play(Sfx.ERROR, 0.5f); return true }
-            Store.economy.addSlots(-1)
+            Store.economy.addSlots(-1); com.ngstudio.sorting.data.Telemetry.booster(world, level, if (world == World.ROPE) "snip" else "slot")
             slotUsed = true; deadEnd = false
             Audio.play(Sfx.BOOSTER); Haptics.click()
             save()
@@ -409,7 +430,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         if (sortGame != null) {
             if (sortGame.pos.extra == 1) { Audio.play(Sfx.ERROR, 0.5f); return true }
             if (Store.economy.slots <= 0) return false
-            Store.economy.addSlots(-1)
+            Store.economy.addSlots(-1); com.ngstudio.sorting.data.Telemetry.booster(world, level, if (world == World.ROPE) "snip" else "slot")
             val sc = scene as SortScene
             sc.finishAll()
             sortGame.pos.extra = 1
@@ -422,7 +443,7 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
         val rs = scene as RopeScene
         if (rs.snipMode) { rs.snipMode = false; snipMode = false; return true }
         if (Store.economy.slots <= 0) return false
-        Store.economy.addSlots(-1)
+        Store.economy.addSlots(-1); com.ngstudio.sorting.data.Telemetry.booster(world, level, if (world == World.ROPE) "snip" else "slot")
         rs.snipMode = true
         snipMode = true
         Audio.play(Sfx.BOOSTER)
@@ -431,9 +452,9 @@ class GameController(val world: World, val level: Int, val daily: Boolean) : Sce
 
     fun onSnipDone() { snipMode = false }
 
-    fun buyUndos(): Boolean { if (!Store.economy.spend(Economy.PRICE_UNDO_PACK)) return false; Store.economy.addUndos(5); Audio.play(Sfx.COIN); return true }
-    fun buyHint(): Boolean { if (!Store.economy.spend(Economy.PRICE_HINT)) return false; Store.economy.addHints(1); Audio.play(Sfx.COIN); return true }
-    fun buySlot(): Boolean { if (!Store.economy.spend(Economy.PRICE_SLOT)) return false; Store.economy.addSlots(1); Audio.play(Sfx.COIN); return true }
+    fun buyUndos(): Boolean { if (!Store.economy.spend(Economy.PRICE_UNDO_PACK)) return false; Store.economy.addUndos(5); Audio.play(Sfx.COIN); com.ngstudio.sorting.data.Telemetry.spendCoins(Economy.PRICE_UNDO_PACK, "undo_pack"); return true }
+    fun buyHint(): Boolean { if (!Store.economy.spend(Economy.PRICE_HINT)) return false; Store.economy.addHints(1); Audio.play(Sfx.COIN); com.ngstudio.sorting.data.Telemetry.spendCoins(Economy.PRICE_HINT, "hint"); return true }
+    fun buySlot(): Boolean { if (!Store.economy.spend(Economy.PRICE_SLOT)) return false; Store.economy.addSlots(1); Audio.play(Sfx.COIN); com.ngstudio.sorting.data.Telemetry.spendCoins(Economy.PRICE_SLOT, if (world == World.ROPE) "snip" else "slot"); return true }
 
     /** Tutorial nudge for the first levels: show the next move when the player hesitates. */
     fun tutorialNudge() {

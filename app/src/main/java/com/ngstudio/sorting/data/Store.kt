@@ -23,6 +23,10 @@ class Settings(private val p: SharedPreferences) {
     var showCrossings by mutableStateOf(p.getBoolean("showCrossings", false)); private set
     var leftHanded by mutableStateOf(p.getBoolean("leftHanded", false)); private set
     var onboarded by mutableStateOf(p.getBoolean("onboarded", false)); private set
+    var reminder by mutableStateOf(p.getBoolean("reminder", false)); private set   // opt-in daily notification
+    var shareData by mutableStateOf(p.getBoolean("shareData", true)); private set   // Firebase analytics + crash reports
+    var reminderAsked by mutableStateOf(p.getBoolean("reminderAsked", false)); private set
+    var pushNews by mutableStateOf(p.getBoolean("pushNews", true)); private set   // FCM topic "all"
 
     @JvmName("applyMusic") fun setMusic(v: Boolean) { music = v; p.edit { putBoolean("music", v) } }
     @JvmName("applyMusicVolume") fun setMusicVolume(v: Float) { musicVolume = v; p.edit { putFloat("musicVol", v) } }
@@ -32,6 +36,10 @@ class Settings(private val p: SharedPreferences) {
     @JvmName("applyReducedMotion") fun setReducedMotion(v: Boolean) { reducedMotion = v; p.edit { putBoolean("reducedMotion", v) } }
     @JvmName("applyShowCrossings") fun setShowCrossings(v: Boolean) { showCrossings = v; p.edit { putBoolean("showCrossings", v) } }
     @JvmName("applyLeftHanded") fun setLeftHanded(v: Boolean) { leftHanded = v; p.edit { putBoolean("leftHanded", v) } }
+    @JvmName("applyReminder") fun setReminder(v: Boolean) { reminder = v; p.edit { putBoolean("reminder", v) } }
+    @JvmName("applyShareData") fun setShareData(v: Boolean) { shareData = v; p.edit { putBoolean("shareData", v) } }
+    @JvmName("applyPushNews") fun setPushNews(v: Boolean) { pushNews = v; p.edit { putBoolean("pushNews", v) } }
+    fun markReminderAsked() { reminderAsked = true; p.edit { putBoolean("reminderAsked", true) } }
     fun setOnboarded() { onboarded = true; p.edit { putBoolean("onboarded", true) } }
 }
 
@@ -210,6 +218,9 @@ class Daily(private val p: SharedPreferences) {
         return s
     }
 
+    /** Days of play (counting today if not yet played) until the next 7-day streak bonus: 1..7. */
+    fun daysToStreakBonus(): Int = STREAK_LENGTH - streak() % STREAK_LENGTH
+
     /** 7-day login gift track. Returns index 0..6 of today's gift, and whether it is already claimed. */
     fun giftState(): Pair<Int, Boolean> {
         val last = p.getLong("gift.lastDay", -10)
@@ -237,6 +248,8 @@ class Daily(private val p: SharedPreferences) {
 
     companion object {
         val GIFT_COINS = intArrayOf(40, 60, 80, 100, 120, 150, 250)
+        const val STREAK_LENGTH = 7
+        const val STREAK_BONUS = 100
     }
 }
 

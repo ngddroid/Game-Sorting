@@ -116,14 +116,14 @@
     <div class="lumo" aria-hidden="true"><i></i><i></i></div>
     <div>
       <h1>Privacy Policy</h1>
-      <p>Lumo Sort &middot; Effective 19 November 2026</p>
+      <p>Lumo Sort &middot; Effective [date of the release that adds Firebase]</p>
     </div>
   </header>
 
   <div class="chips" aria-label="Summary">
-    <span class="chip">Works offline</span>
-    <span class="chip gold">No personal data collected</span>
-    <span class="chip sky">No ads or analytics</span>
+    <span class="chip">No account or sign-in</span>
+    <span class="chip gold">No ads, nothing sold</span>
+    <span class="chip sky">Analytics you can switch off</span>
   </div>
 
   <section class="card">
@@ -133,18 +133,23 @@
 
   <section class="card">
     <h2><span class="num">2</span>The short version</h2>
-    <p>We do <strong>not</strong> collect, store on our servers, share or sell any personal data. This version of the game:</p>
     <ul>
-      <li>works fully offline and does not need an internet connection;</li>
-      <li>has no account, sign-in or player profile on any server;</li>
-      <li>contains no advertising, no analytics, no crash reporting and no third-party tracking tools or SDKs;</li>
-      <li>does not send any information from your device to us or to anyone else.</li>
+      <li>There is no account, sign-in or player profile, and no advertising.</li>
+      <li>To fix crashes and make the game better, the game uses <strong>Google Firebase</strong> to send <strong>anonymous gameplay statistics</strong> and <strong>crash reports</strong>. You can turn this off at any time in <strong>Settings &rarr; Share usage &amp; crash data</strong>.</li>
+      <li>We can send occasional <strong>game news</strong> as push notifications. You can turn these off in <strong>Settings &rarr; Game news</strong> or in Android&rsquo;s notification settings.</li>
+      <li>We never ask for your name, email, contacts, photos or location, and we never sell data.</li>
     </ul>
   </section>
 
   <section class="card">
     <h2><span class="num">3</span>Information we collect</h2>
-    <p>None. We do not collect your name, email address, contacts, photos, location, device identifiers, advertising ID or information about how you use the game.</p>
+    <p>While <strong>Share usage &amp; crash data</strong> is on (the default), the game sends the following through Google Firebase:</p>
+    <ul>
+      <li><strong>Gameplay events (Firebase Analytics):</strong> for example which world and level you started or finished, stars, number of moves, boosters used, coins earned or spent, daily challenges and trophies. Firebase adds general technical information such as device model, Android version, app version, country (derived from the network, not GPS) and a random app-instance ID.</li>
+      <li><strong>Crash reports (Firebase Crashlytics):</strong> if the game crashes, a report with the error, device model, Android version, app version, the level you were playing and a random installation ID.</li>
+      <li><strong>Push messaging (Firebase Cloud Messaging):</strong> a random token so that news messages can reach the device. It is not linked to your identity.</li>
+    </ul>
+    <p>We do <strong>not</strong> collect your name, email address, phone number, contacts, photos, precise location or advertising ID, and the game does not show ads.</p>
   </section>
 
   <section class="card">
@@ -152,39 +157,48 @@
     <p>To remember your game, the app saves a small amount of information <strong>only on your own device</strong>, in the app&rsquo;s private storage:</p>
     <ul>
       <li>your progress: unlocked and completed levels, stars, coins, boosters, achievements, styles and daily streak;</li>
-      <li>your settings: music, sound effects, haptics, color-blind patterns, reduced motion and similar options.</li>
+      <li>your settings: music, sound effects, haptics, color-blind patterns, reduced motion, reminders and similar options.</li>
     </ul>
-    <p>We cannot see or access this information. It is deleted when you uninstall the game or choose <strong>Settings &rarr; Reset progress</strong>. Depending on your device settings, Android&rsquo;s own backup feature may include this game data in your personal device backup; that backup is managed by your device and your Google account settings, not by us.</p>
+    <p>It is deleted when you uninstall the game or choose <strong>Settings &rarr; Reset progress</strong>. Depending on your device settings, Android&rsquo;s own backup feature may include this game data in your personal device backup; that backup is managed by your device and your Google account settings, not by us.</p>
   </section>
 
   <section class="card">
     <h2><span class="num">5</span>Permissions</h2>
-    <p>The game only uses <strong>vibration</strong> to give haptic feedback when you play. You can switch haptics off at any time in <strong>Settings &rarr; Haptics</strong>. The game does not use your camera, microphone, location, contacts or files.</p>
+    <ul>
+      <li><strong>Internet / network state:</strong> to send the statistics and crash reports described above, receive news messages and check Google Play for updates. Every puzzle still works offline.</li>
+      <li><strong>Notifications:</strong> only if you allow them. Used for the optional daily reminder (created on your phone) and for game news. You can turn either off in <strong>Settings</strong> or in Android&rsquo;s settings.</li>
+      <li><strong>Vibration:</strong> for haptic feedback while you play (<strong>Settings &rarr; Haptics</strong>).</li>
+    </ul>
+    <p>The game does not use your camera, microphone, location, contacts or files.</p>
   </section>
 
   <section class="card">
     <h2><span class="num">6</span>Children&rsquo;s privacy</h2>
-    <p>Because the game collects no personal data from anyone, it does not collect personal data from children. Parents and guardians can see and remove all saved game data by using <strong>Reset progress</strong> or uninstalling the game.</p>
+    <p>The game is intended for players aged 13 and over. It does not knowingly collect personal information from children, and the statistics it sends are not used to identify anyone. Parents and guardians can turn data sharing off in <strong>Settings &rarr; Share usage &amp; crash data</strong> and remove all saved game data with <strong>Reset progress</strong> or by uninstalling the game.</p>
   </section>
 
   <section class="card">
-    <h2><span class="num">7</span>Sharing and selling</h2>
-    <p>We do not share, sell, rent or trade any data, because we do not collect any.</p>
+    <h2><span class="num">7</span>Who receives the data</h2>
+    <p>The data described in section 3 is processed for us by <strong>Google</strong> (Firebase Analytics, Crashlytics and Cloud Messaging) under Google&rsquo;s terms; see <a href="https://firebase.google.com/support/privacy">firebase.google.com/support/privacy</a>. We use it only to understand how the game is played, fix problems, balance levels and send game news. We do not sell, rent or trade it, and we do not use it for advertising.</p>
   </section>
 
   <section class="card">
-    <h2><span class="num">8</span>Security</h2>
-    <p>Your game data never leaves your device through the game. It is kept in the app&rsquo;s private storage, which Android protects from other apps.</p>
+    <h2><span class="num">8</span>How long it is kept and security</h2>
+    <p>Gameplay statistics are kept in Google Analytics for at most 14 months; crash reports for up to 90 days. Data is sent over encrypted connections. Game progress stays in the app&rsquo;s private storage, which Android protects from other apps.</p>
   </section>
 
   <section class="card">
-    <h2><span class="num">9</span>Future changes</h2>
-    <p>If a future version adds advertising, analytics or online features, we will update this policy and the Google Play &ldquo;Data safety&rdquo; section <strong>before</strong> that version is released. We will explain what is collected and why, and ask for your consent where the law requires it. The effective date at the top of this page will change whenever this policy changes.</p>
+    <h2><span class="num">9</span>Changes to this policy</h2>
+    <p>If we change what the game collects, we will update this policy and the Google Play &ldquo;Data safety&rdquo; section <strong>before</strong> that version is released, and ask for your consent where the law requires it. The effective date at the top of this page changes whenever this policy changes.</p>
   </section>
 
   <section class="card">
     <h2><span class="num">10</span>Your choices and rights</h2>
-    <p>Since we hold no personal data about you, there is nothing for us to access, correct or delete. You stay in full control of the game data on your device. If you have any question about your privacy, you are welcome to contact us.</p>
+    <ul>
+      <li>Turn off <strong>Share usage &amp; crash data</strong> at any time: sending stops immediately and the game&rsquo;s analytics ID on your device is reset.</li>
+      <li>Turn off <strong>Game news</strong> or the <strong>Daily reminder</strong>, or block notifications in Android&rsquo;s settings.</li>
+      <li>Because we do not know who you are, we cannot look up data by name; if you have a question or request about your privacy, contact us below and we will help where we can.</li>
+    </ul>
   </section>
 
   <section class="card">
@@ -193,7 +207,7 @@
   </section>
 
   <div class="center"><a class="top" href="#top">Back to top &uarr;</a></div>
-  <p class="foot">Lumo Sort &middot; Privacy Policy &middot; Effective 19 November 2026</p>
+  <p class="foot">Lumo Sort &middot; Privacy Policy &middot; Effective [date of the release that adds Firebase]</p>
 </div>
 </body>
 </html>

@@ -110,6 +110,28 @@ class CoreTest {
         assertEquals(enc, RopeCodec.encode(RopeCodec.decode(enc)))
     }
 
+    @Test fun ropeStackingRule() {
+        // rope0 (0,0)-(2,2) lies under rope1 (2,0)-(0,2): only rope1 can be lifted
+        val l = RopeLevel(3, 3, listOf(intArrayOf(0, 8), intArrayOf(2, 6)), BooleanArray(4), FloatArray(2), IntArray(0), 1, 0f)
+        val b = RopeBoard.from(l)
+        assertEquals(1, b.coveredBy(0))
+        assertEquals(-1, b.coveredBy(1))
+        assertTrue(!b.canMove(0, 1))           // rope0's peg is pinned
+        assertTrue(b.canMove(2, 1))            // rope1's peg is free
+        // lifting rope1 lays it on top; moving it so it still crosses keeps rope0 pinned
+        b.move(3, 7)                           // rope1 now (2,0)-(1,2): still crosses rope0
+        assertEquals(1, b.coveredBy(0))
+        // a fully screwed-down rope starts at the bottom of the stack
+        val fixed = BooleanArray(4).also { it[2] = true; it[3] = true }
+        val l2 = RopeLevel(3, 3, listOf(intArrayOf(0, 8), intArrayOf(2, 6)), fixed, FloatArray(2), IntArray(0), 1, 0f)
+        val b2 = RopeBoard.from(l2)
+        assertEquals(-1, b2.coveredBy(0))
+        assertEquals(0, b2.coveredBy(1))
+        val r = RopeSolver.best(b2, 1000)
+        assertNotNull(r.moves)
+        assertTrue(RopeSolver.replay(l2, r.moves!!))
+    }
+
     @Test fun ropeTouchingPegCounts() {
         // rope0 horizontal (0,1)-(2,1) passes through peg at (1,1) of rope1 (1,1)-(1,2)
         val l = RopeLevel(3, 3, listOf(intArrayOf(3, 5), intArrayOf(4, 7)), BooleanArray(4), FloatArray(2), IntArray(0), 1, 0f)
