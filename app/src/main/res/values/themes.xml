@@ -9,8 +9,9 @@
     </style>
 
     <style name="Theme.Lumo.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/night</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <!-- plain white with no icon: the launch goes straight into the white NG Studio intro -->
+        <item name="windowSplashScreenBackground">@android:color/white</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
         <item name="windowSplashScreenAnimationDuration">300</item>
         <item name="postSplashScreenTheme">@style/Theme.Lumo</item>
     </style>

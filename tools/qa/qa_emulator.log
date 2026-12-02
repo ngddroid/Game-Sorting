@@ -1,6 +1,0 @@
-device: emulator-5554
-[FAIL] Levels :: water L1 autoplay win - timeout (no win within 60s)
-[FAIL] Levels :: water L2 autoplay win - timeout (no win within 60s)
-[FAIL] Levels :: water L5 autoplay win - timeout (no win within 60s)
-[FAIL] Levels :: water L10 autoplay win - timeout (no win within 60s)
-[FAIL] Levels :: water L20 autoplay win - timeout (no win within 240s)

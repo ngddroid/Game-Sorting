@@ -57,7 +57,7 @@ Report: `tools/qa/out/report.md` with screenshots.
 ## Testing on a device
 Debug builds accept a direct‑launch intent (skips menus; `nointro` hides the one‑time mechanic cards):
 ```bash
-adb shell am start -n com.ngstudio.sorting/.MainActivity --es world nut --ei level 800 --ez nointro true
+adb shell am start -n com.ngstudio.lumosort/.MainActivity --es world nut --ei level 800 --ez nointro true
 ```
 
 ## Adding real ads later

@@ -1,7 +1,7 @@
 # LUMO SORT — 4‑in‑1 Color Puzzle Game
 ## Single‑Phase Build Plan (for approval)
 
-> Working title **Lumo Sort** (rename freely before release). Package stays `com.ngstudio.sorting` (already set in this project).
+> Working title **Lumo Sort** (rename freely before release). Package stays `com.ngstudio.lumosort` (already set in this project).
 > **Status (19 Nov 2026): built.** Mechanic intro levels below are the actual values produced by the generator; see `README.md` for how to build, regenerate and test.
 > Once approved, everything below is built in **one continuous phase**, in the order of section 14, then tested on the Realme device and fixed.
 

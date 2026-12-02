@@ -1,40 +1,21 @@
 {
   "project_info": {
-    "project_number": "496724394000",
-    "project_id": "games-1d48d",
-    "storage_bucket": "games-1d48d.firebasestorage.app"
+    "project_number": "940976185944",
+    "project_id": "game-lumosortcolorsortpuzzle",
+    "storage_bucket": "game-lumosortcolorsortpuzzle.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:496724394000:android:572556e9028762dede0a95",
+        "mobilesdk_app_id": "1:940976185944:android:13e16bd85a3f30cc0d602d",
         "android_client_info": {
-          "package_name": "com.ngstudio.funrace"
+          "package_name": "com.ngstudio.lumosort"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBvRU4oZWsjEr_vpay0MTj0AS94cf5opOU"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:496724394000:android:927a4b401472e4e6de0a95",
-        "android_client_info": {
-          "package_name": "com.ngstudio.sorting"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBvRU4oZWsjEr_vpay0MTj0AS94cf5opOU"
+          "current_key": "AIzaSyByksQp7ROi4d5DWACtM6iG8aKfs8jchdw"
         }
       ],
       "services": {

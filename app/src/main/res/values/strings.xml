@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lumo Sort</string>
+    <string name="app_name">Lumo Sort: Color Sort Puzzle</string>
+    <!-- the splash shows the name in two parts: big liquid title + subtitle -->
+    <string name="title_main">Lumo Sort</string>
+    <string name="title_sub">Color Sort Puzzle</string>
     <string name="tagline">5 worlds · 25,000 calm puzzles</string>
     <string name="loading">Lighting the stars…</string>
 
@@ -64,7 +67,7 @@
     <string name="streak_bonus_won">%1$d-day streak! +%2$d coins</string>
     <string name="daily_reminder">Daily reminder</string>
     <string name="daily_reminder_sub">A gentle nudge at 7 pm if you haven\'t played today</string>
-    <string name="reminder_denied">Notifications are off for Lumo Sort. You can allow them in your phone\'s settings.</string>
+    <string name="reminder_denied">Notifications are off for Lumo Sort: Color Sort Puzzle. You can allow them in your phone\'s settings.</string>
     <string name="reminder_channel">Daily reminder</string>
     <string name="reminder_title">Lumo misses you ✨</string>
     <string name="reminder_body">Today\'s daily challenges are waiting — a few calm minutes, a few bonus coins.</string>
@@ -102,7 +105,7 @@
     <string name="reminder_prompt_b">Lumo can remind you once a day at 7 pm when today\'s daily challenges are waiting. No spam, ever.</string>
     <string name="reminder_prompt_yes">Yes, remind me</string>
     <string name="reminder_prompt_no">No thanks</string>
-    <string name="update_ready">A new version of Lumo Sort is ready!</string>
+    <string name="update_ready">A new version of Lumo Sort: Color Sort Puzzle is ready!</string>
     <string name="update_restart">Restart</string>
     <string name="exit_streak_risk">Your %d-day streak ends tonight unless you finish a daily challenge!</string>
     <string name="exit_daily_left">%d daily challenges are still waiting, with bonus coins for each.</string>
@@ -214,7 +217,7 @@
     <string name="reset_q2">Are you really sure?</string>
     <string name="reset_body">Levels, stars, coins and styles will be erased. This can\'t be undone.</string>
     <string name="reset">Reset</string>
-    <string name="version_line">Lumo Sort · version %s</string>
+    <string name="version_line">Lumo Sort: Color Sort Puzzle · version %s</string>
 
     <!-- ads (debug simulation) -->
     <string name="ad_placeholder">Ad placeholder (debug build)</string>

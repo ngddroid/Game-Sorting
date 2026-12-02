@@ -13,3 +13,12 @@ local.properties
 # Godot engine (download it again with the steps in tools/godot/README.md)
 tools/godot/bin/
 tools/godot/download/
+
+# Signing keys and signed builds (never commit these)
+*.jks
+*.keystore
+app/release/
+
+# Generated previews and QA run logs
+branding/preview/
+tools/qa/*.log

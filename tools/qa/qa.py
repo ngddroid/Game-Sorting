@@ -4,7 +4,7 @@ Lumo Sort – full-app QA run.
 
 Covers:
   1. Structure  – unit tests, debug + release builds, APK manifest/permissions/size, assets, all 35,000 levels (validator).
-  2. UI         – fresh install: splash, onboarding (4 pages, no skip), Home + 4 tabs, Settings, Terms, Privacy,
+  2. UI         – fresh install: NG Studio intro, splash, onboarding (4 pages, no skip), Home + 4 tabs, Settings, Terms, Privacy,
                   level map, locked-level "watch ad" unlock (debug) and the release lock rule.
   3. Levels     – on-device autoplay (the app's own solver plays): levels 1-10 + Nova + late levels in all 7 worlds (2 are hidden from the home screen but still playable).
   4. Stability  – frame-time stats per world, cold start, 20k-event monkey stress run, crash / ANR scan.
@@ -24,7 +24,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.environ.get("QA_OUT", os.path.join(ROOT, "tools", "qa", "out"))
 SDK = os.path.expanduser("~/Library/Android/sdk")
 ADB = os.path.join(SDK, "platform-tools", "adb")
-PKG = "com.ngstudio.sorting"
+PKG = "com.ngstudio.lumosort"
 ACT = PKG + "/.MainActivity"
 DEBUG_APK = os.path.join(ROOT, "app/build/outputs/apk/debug/app-debug.apk")
 RELEASE_APK = os.path.join(ROOT, "app/build/outputs/apk/release/app-release.apk")
@@ -188,7 +188,7 @@ def structure(args):
                        PKG + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
             # Firebase (analytics, crash reports, push), notifications and Play updates; no location / contacts / storage / ads id
             record(S, "only expected permissions (no location, contacts, storage or ad id)", set(perms) <= allowed, ", ".join(sorted(set(perms) - allowed)) or ", ".join(perms))
-            record(S, "app label is Lumo Sort", "label='Lumo Sort'" in badge)
+            record(S, "app label is Lumo Sort: Color Sort Puzzle", "label='Lumo Sort: Color Sort Puzzle'" in badge)
             _, xmltree = run([aapt, "dump", "xmltree", RELEASE_APK, "--file", "AndroidManifest.xml"])
             record(S, "manifest declares appCategory=game", "appCategory" in xmltree)
         _, listing = run(["unzip", "-l", RELEASE_APK])
@@ -225,7 +225,8 @@ def ui(args):
     out = adb("shell", "am", "start", "-W", "-n", ACT)
     m = re.search(r"TotalTime: (\d+)", out)
     record(S, "fresh launch (debug build)", m is not None, f"{m.group(1)} ms" if m else out[-200:])
-    time.sleep(0.8); shot("ui_01_splash")
+    time.sleep(2.6); shot("ui_00_studio_intro")
+    time.sleep(2.4); shot("ui_01_splash")
     time.sleep(3.5)
     pages = []
     for k in range(4):

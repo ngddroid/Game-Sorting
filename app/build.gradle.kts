@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.ngstudio.sorting"
+    namespace = "com.ngstudio.lumosort"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.ngstudio.sorting"
+        applicationId = "com.ngstudio.lumosort"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

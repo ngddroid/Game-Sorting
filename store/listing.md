@@ -3,8 +3,8 @@
 Ready to paste into **Play Console → Grow users → Store presence → Main store listing**.
 Character counts are checked against Play's limits.
 
-> **Before publishing:** fill in the placeholders marked `[ ]` below and in the two legal pages, host the legal pages
-> (see "Privacy policy and terms"), and update the **Data safety** form (Firebase was added).
+> **Before publishing:** host the website pages (see "Privacy policy and terms") and update the **Data safety**
+> form (Firebase was added).
 
 ---
 
@@ -125,20 +125,20 @@ Play Console → Grow users → Store presence → Store settings → Store list
 
 | Field | Value |
 |---|---|
-| Email (required, shown publicly) | `[support email]`: use a dedicated address, e.g. a `lumosort.support@…` mailbox, not your personal one. Use the same address in both legal pages. |
-| Website (optional) | `[https://<your-github-user>.github.io/<repo>/]` once the pages below are hosted |
+| Email (required, shown publicly) | `store.ngdtechnolab@gmail.com` (the address used in the privacy policy and terms) |
+| Website (optional) | the URL of the hosted `index.html` (see below) |
 | Phone (optional) | leave empty |
-| Developer name shown on Play | `[Developer Name]`: must match the name in the privacy policy and terms |
+| Developer name shown on Play | NG Studio (legal entity in the pages: NGENDEV TECHNOLABS LLP) |
 
 ## Privacy policy and terms
 
-The pages are in `docs/legal/` (copies of the in-app pages in `app/src/main/assets/legal/`, with the fonts alongside), ready for **GitHub Pages**:
+The website is in `app/src/main/assets/legal/` (shown inside the app from Settings) and an identical copy in `docs/`, ready to host: `index.html` (home page), `privacy_policy.html`, `terms_conditions.html`, `legal.css`, the logos and the font. Edit the copy in `assets/legal/`, then copy the folder to `docs/` again.
 
-1. Fill in `[Developer Name]`, `[support email]`, `[Country/State]` and the effective date in both the `docs/legal/` and `app/src/main/assets/legal/` copies.
-2. On GitHub: repository **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`**. (GitHub Pages on a private repository needs a paid plan; otherwise host the two files anywhere public.)
-3. Use these URLs:
-   - Privacy policy (Play Console → Policy → App content → Privacy policy): `https://<your-github-user>.github.io/<repo>/legal/privacy.html`
-   - Terms of use (optional; link it from the website): `https://<your-github-user>.github.io/<repo>/legal/terms.html`
+1. Host the folder anywhere public. For **GitHub Pages**: repository **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/docs`** (GitHub Pages on a private repository needs a paid plan).
+2. Use these URLs:
+   - Privacy policy (Play Console → Policy → App content → Privacy policy): `<site>/privacy_policy.html`
+   - Terms & Conditions: `<site>/terms_conditions.html`
+   - Website (store listing contact details): `<site>/`
 
 ---
 
