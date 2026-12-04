@@ -125,10 +125,10 @@ Play Console → Grow users → Store presence → Store settings → Store list
 
 | Field | Value |
 |---|---|
-| Email (required, shown publicly) | `store.ngdtechnolab@gmail.com` (the address used in the privacy policy and terms) |
-| Website (optional) | the URL of the hosted `index.html` (see below) |
+| Email (required, shown publicly) | `ngstudio.vihaan@gmail.com` (the address used in the privacy policy and terms) |
+| Website (optional) | `https://vihaan-gaming-studios.web.app/` (studio site, same as Paper Clash 2) |
 | Phone (optional) | leave empty |
-| Developer name shown on Play | NG Studio (legal entity in the pages: NGENDEV TECHNOLABS LLP) |
+| Developer name shown on Play | NG Studio (VIHAAN INDUSTRIES, Amreli, Gujarat, India) |
 
 ## Privacy policy and terms
 
@@ -138,7 +138,7 @@ The website is in `app/src/main/assets/legal/` (shown inside the app from Settin
 2. Use these URLs:
    - Privacy policy (Play Console → Policy → App content → Privacy policy): `<site>/privacy_policy.html`
    - Terms & Conditions: `<site>/terms_conditions.html`
-   - Website (store listing contact details): `<site>/`
+   - Website (store listing contact details): `https://vihaan-gaming-studios.web.app/` (the game page `<site>/` also works)
 
 ---
 

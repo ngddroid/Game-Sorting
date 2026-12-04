@@ -217,7 +217,7 @@
     <string name="reset_q2">Are you really sure?</string>
     <string name="reset_body">Levels, stars, coins and styles will be erased. This can\'t be undone.</string>
     <string name="reset">Reset</string>
-    <string name="version_line">Lumo Sort: Color Sort Puzzle · version %s</string>
+    <string name="version_line">Lumo Sort: Color Sort Puzzle · version %s · NG Studio</string>
 
     <!-- ads (debug simulation) -->
     <string name="ad_placeholder">Ad placeholder (debug build)</string>
